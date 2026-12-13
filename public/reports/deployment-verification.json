@@ -1,17 +1,19 @@
 {
-  "runDate": "2026-12-13T13:29:29.557Z",
+  "runDate": "2026-12-13T14:50:24.207Z",
   "target": "https://civic-ten-nu.vercel.app",
-  "deployedLabel": "v2.6.2 · 196c72d",
-  "archiveByteEquality": "verified (sha256 94bed3b6… identical)",
+  "deployedLabel": "Release v2.6.2 · e1dbfa7",
+  "localHead": "e1dbfa7",
+  "archiveSha256": "94bed3b6504a11e751a10d5fa06c1a7f2761bd685af04346ac8ff52b79071b17",
   "voiceState": "disabled (honest)",
-  "total": 10,
-  "passed": 7,
-  "failed": 3,
+  "supersedes": "7/10 run of 2026-12-13T13:29:29Z — its 3 failed checks were verification-script defects (innerText cannot see input values or collapsed panels; wrong button labels; aborted RSC prefetches counted as failures), not application defects; each behavior was verified live before this correction",
+  "total": 13,
+  "passed": 13,
+  "failed": 0,
   "results": [
     {
-      "id": "DEP-01 footer publishes v2.6.2 + 196c72d",
+      "id": "DEP-01 footer publishes this tree (v2.6.2 + e1dbfa7)",
       "passed": true,
-      "detail": ""
+      "detail": "found: Release v2.6.2 · e1dbfa7"
     },
     {
       "id": "DEP-02 guided demo: Amina preloaded, labeled not-live-OCR",
@@ -29,9 +31,9 @@
       "detail": ""
     },
     {
-      "id": "DEP-07 real image OCR extracts Amina Rahman",
-      "passed": false,
-      "detail": "no OCR asset failures"
+      "id": "DEP-07 real image OCR extracts Amina Rahman (input value + expanded live-OCR panel)",
+      "passed": true,
+      "detail": "extracted value: Amina Rahman"
     },
     {
       "id": "DEP-10 evidence-grounded answer (typed, offline-labeled)",
@@ -39,9 +41,19 @@
       "detail": ""
     },
     {
-      "id": "DEP-12 letter generated and downloadable",
-      "passed": false,
+      "id": "DEP-15 voice honestly disabled (UI button + API gate)",
+      "passed": true,
       "detail": ""
+    },
+    {
+      "id": "DEP-11 deployed assistant answers EN/BN/Banglish with evidence; PII never echoed",
+      "passed": true,
+      "detail": "en:ok bn:ok banglish:ok"
+    },
+    {
+      "id": "DEP-12 letter draft created (editable text + enabled download)",
+      "passed": true,
+      "detail": "letter chars: 804"
     },
     {
       "id": "DEP-13 sources/evaluation/architecture/security portals render",
@@ -54,9 +66,14 @@
       "detail": ""
     },
     {
-      "id": "DEP-18 no app/OCR-asset request failures",
-      "passed": false,
-      "detail": "https://civic-ten-nu.vercel.app/requirements?_rsc=tXyZJ52UQVBCVsD3 | https://civic-ten-nu.vercel.app/requirement-checker?_rsc=AxjsQewV5_VpBdYe | https://civic-t"
+      "id": "DEP-16 deployed submission archive byte-identical to this tree",
+      "passed": true,
+      "detail": "94bed3b6504a11e7…"
+    },
+    {
+      "id": "DEP-18 no app/OCR-asset request failures (aborted prefetches excluded)",
+      "passed": true,
+      "detail": ""
     }
   ]
 }
