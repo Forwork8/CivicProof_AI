@@ -1,0 +1,62 @@
+{
+  "runDate": "2026-12-13T13:29:29.557Z",
+  "target": "https://civic-ten-nu.vercel.app",
+  "deployedLabel": "v2.6.2 · 196c72d",
+  "archiveByteEquality": "verified (sha256 94bed3b6… identical)",
+  "voiceState": "disabled (honest)",
+  "total": 10,
+  "passed": 7,
+  "failed": 3,
+  "results": [
+    {
+      "id": "DEP-01 footer publishes v2.6.2 + 196c72d",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "DEP-02 guided demo: Amina preloaded, labeled not-live-OCR",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "DEP-03 name discrepancy after confirmation",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "DEP-04 DOB consistency reported",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "DEP-07 real image OCR extracts Amina Rahman",
+      "passed": false,
+      "detail": "no OCR asset failures"
+    },
+    {
+      "id": "DEP-10 evidence-grounded answer (typed, offline-labeled)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "DEP-12 letter generated and downloadable",
+      "passed": false,
+      "detail": ""
+    },
+    {
+      "id": "DEP-13 sources/evaluation/architecture/security portals render",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "DEP-14 session clearing completes",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "DEP-18 no app/OCR-asset request failures",
+      "passed": false,
+      "detail": "https://civic-ten-nu.vercel.app/requirements?_rsc=tXyZJ52UQVBCVsD3 | https://civic-ten-nu.vercel.app/requirement-checker?_rsc=AxjsQewV5_VpBdYe | https://civic-t"
+    }
+  ]
+}
