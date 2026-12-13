@@ -1,5 +1,5 @@
 {
-  "runDate": "2026-12-12T16:05:24.704Z",
+  "runDate": "2026-12-13T13:08:44.293Z",
   "tool": "Playwright (chromium headless; fake media device for the voice lifecycle) against the production build on http://127.0.0.1:3210",
   "viewports": [
     "1920x1080",
@@ -13,8 +13,14 @@
   "browsers": [
     "chromium 1200"
   ],
-  "total": 120,
-  "passed": 120,
+  "sourceFingerprint": {
+    "algorithm": "sha256",
+    "files": 151,
+    "digest": "f299cc97e3005625758d4b4c434a2914b2b113ea221f96feb2363d6a73057187",
+    "scope": "app"
+  },
+  "total": 121,
+  "passed": 121,
   "failed": 0,
   "note": "Behavioral gates: real wheel/touch/keyboard/click interaction, computed WCAG contrast, guided-demo scenario, assistant answer/abstention quality, letter generate-edit-download verification, and the microphone lifecycle with deterministic browser audio fixtures and a MOCKED transcription endpoint (never presented as live provider execution). Firefox/WebKit passes remain an owner action if required. Tesseract CDN noise is the only excluded console class; app-route and API failures are not hidden.",
   "results": [
@@ -695,6 +701,12 @@
       "viewport": "1366x768",
       "passed": true,
       "detail": "late response after unmount/route change never renders anywhere"
+    },
+    {
+      "id": "BR-18e session clearing resets the editable letter identity",
+      "viewport": "1366x768",
+      "passed": true,
+      "detail": "the editable letter name/reference never survive a session clear"
     },
     {
       "id": "BR-BN Bengali UI renders",

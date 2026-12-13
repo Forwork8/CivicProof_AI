@@ -18,23 +18,23 @@ Two synthetic documents — NID "Amina Rahman", passport "Amina Rahaman", DOB co
 ## 4. Actual architecture (AI + deterministic, honestly separated)
 
 - **Deterministic core (authoritative):** three-valued comparison (explicit UNKNOWN, never silently false), conditional requirement rules, BM25 + hashed-lexical-vector + RRF hybrid retrieval over a versioned registry of 12 official sources and 28 clause-level evidence chunks, editable letter templates.
-- **AI layers (gated):** browser-local Tesseract OCR (Bengali/English); a server-side LLM generation path where the model NEVER authors the visible answer — validated claims + verbatim evidence only, engine abstentions override model confidence; optional voice input behind an explicit `AI_TRANSCRIPTION_ENABLED=true` opt-in with server-enforced consent, strict audio validation and bounded duration.
-- **Fail-closed security:** paid inference is refused whenever required distributed rate-limit protection (Upstash transactions) is unconfigured, unreachable or malformed; the deterministic offline workflow never depends on any external service.
+- **AI layers (gated):** browser-local Tesseract OCR (Bengali/English); a server-side LLM generation path where the model NEVER authors the visible answer — validated claims + verbatim evidence only, engine abstentions override model confidence; optional voice input behind an explicit `AI_TRANSCRIPTION_ENABLED=true` opt-in with server-enforced consent, strict audio validation and server-measured duration for every accepted container (WAV/RIFF, WebM/EBML, MP4/mvhd; unverifiable audio is rejected).
+- **Fail-closed security:** paid external inference requires the distributed rate-limit store unconditionally (v2.6.2 activation policy — unconfigured, malformed, unreachable or partial stores block it; conservative paid budgets by default); the deterministic offline workflow never depends on any external service.
 
 ## 5. Measured evaluation results (and limitations)
 
 | Evidence | Result | Honest limitation |
 |---|---|---|
-| Offline regression | 396/396 | Developer-authored expectations |
-| Behavioral browser suite | 120 checks, all viewports, both languages | Local build |
-| Database permissions (RLS + workflow + activation gates) | 48/48 on real PostgreSQL 16 | Hosted Supabase not configured |
+| Offline regression | 414/414 | Developer-authored expectations |
+| Behavioral browser suite | 121 checks, all viewports, both languages | Local build |
+| Database permissions (RLS + workflow authority) | 54/54 on real PostgreSQL 16 | Hosted Supabase not configured |
 | Retrieval (held-out) | Hit@5 19/20 · MRR 0.950 | 20-query benchmark; no neural embeddings |
-| OCR (synthetic fixtures) | name 19/20 · DOB 18/20 | classification 12/20; rotation degrades |
-| Privacy benchmark | 0/71 observed leaks with all layers | fictional formats only |
+| OCR (frozen synthetic fixtures) | name 19/20 · DOB 18/20 | classification 12/20; rotation degrades |
+| Privacy benchmark | 0/71 observed leaks with all layers (incl. local Presidio service) | fictional formats only |
 | Voice (provider-aware run) | English WER 3.1% | Bengali 159.8% / Banglish 100% — English-only, production voice disabled |
 | LLM | sandbox live smoke (glm-4-plus) | host-local sandbox only; production runs the labeled offline path |
 
-All artifacts are generated (`public/reports/*.json`) — no number above is hand-entered.
+All artifacts are generated (`public/reports/*.json`), each carries a reproducible SHA-256 source fingerprint (`scripts/verify-reports.mjs`), and registry evidence numbers are drift-guarded by the SYNC-01..03 checks — no number above is hand-entered.
 
 ## 6. Privacy and uncertainty safeguards
 

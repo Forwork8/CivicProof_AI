@@ -1,8 +1,10 @@
 /**
- * Voice gate suite (v2.6.1): the explicit-enable contract, provider
- * resolution, language-honesty distinctions, MIME↔container validation and
- * actual WAV-duration measurement. All deterministic — no provider is ever
- * invoked here; the live benchmark is scripts/eval-voice.mjs (opt-in).
+ * Voice gate suite (v2.6.1; extended v2.6.2): the explicit-enable contract,
+ * provider resolution, language-honesty distinctions, MIME↔container
+ * validation and server-side duration measurement for EVERY accepted
+ * container (WAV RIFF, WebM EBML Info, MP4 mvhd) plus the accepted-format
+ * policy. All deterministic — no provider is ever invoked here; the live
+ * benchmark is scripts/eval-voice.mjs (opt-in).
  */
 import {
   voiceEnabled,
@@ -10,7 +12,12 @@ import {
   TRANSCRIPTION_LANGUAGES,
   TRANSCRIPTION_VERIFIED_LANGUAGES,
   audioSignatureOk,
+  audioFormatRejectedByPolicy,
+  measuredAudioDurationSeconds,
   wavDurationSeconds,
+  webmDurationSeconds,
+  mp4DurationSeconds,
+  DURATION_POLICY,
 } from '../../lib/civic/voice/transcribe.mjs';
 
 /** Minimal but structurally valid RIFF/WAVE buffer with a chosen duration. */
@@ -102,6 +109,76 @@ export async function run(add) {
   add('VOX-18', 'audio duration validation', null,
     wavDurationSeconds(makeWav(0.001).subarray(0, 20)),
     'a truncated header yields null');
+
+  // ── v2.6.2: server-side duration measurement for WebM (EBML) ──────────
+  const ebmlSize = (value) => {
+    if (value < 0x80) { const b = Buffer.alloc(1); b.writeUInt8(value | 0x80); return b; }
+    const b = Buffer.alloc(2); b.writeUInt16BE(value | 0x4000); return b;
+  };
+  const el = (id, payload) => Buffer.concat([id, ebmlSize(payload.length), payload]);
+  const makeWebm = (durationUnits, timescale, { omitDuration = false } = {}) => {
+    const ebmlHeader = el(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]), Buffer.alloc(8, 1));
+    const children = [];
+    const scale = Buffer.alloc(4); scale.writeUInt32BE(timescale);
+    children.push(el(Buffer.from([0x2a, 0xd7, 0xb1]), scale));
+    if (!omitDuration) {
+      const d = Buffer.alloc(8); d.writeDoubleBE(durationUnits);
+      children.push(el(Buffer.from([0x44, 0x89]), d));
+    }
+    const info = el(Buffer.from([0x15, 0x49, 0xa9, 0x66]), Buffer.concat(children));
+    // Segment id + unknown-size marker (how MediaRecorder streams), then Info.
+    const segmentUnknown = Buffer.from([0x18, 0x53, 0x80, 0x67, 0x01, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff]);
+    return Buffer.concat([ebmlHeader, segmentUnknown, info, Buffer.alloc(64)]);
+  };
+  add('VOX-19', 'audio duration validation', true,
+    Math.abs(webmDurationSeconds(makeWebm(5000, 1_000_000)) - 5) < 0.001,
+    'a 5-second WebM is measured from the EBML Info (TimecodeScale + Duration)');
+  add('VOX-20', 'audio duration validation', true,
+    Math.abs(webmDurationSeconds(makeWebm(45000, 1_000_000)) - 45) < 0.001,
+    'a 45-second WebM is measured as 45 s (over the 30 s bound) — not the client claim');
+  add('VOX-21', 'audio duration validation', null,
+    webmDurationSeconds(makeWebm(0, 1_000_000, { omitDuration: true })),
+    'a WebM without a Duration element is UNVERIFIABLE (null) — callers reject it, never trust the declared duration');
+
+  // ── v2.6.2: server-side duration measurement for MP4/M4A (moov/mvhd) ──
+  const box = (type, payload) => {
+    const b = Buffer.alloc(8 + payload.length);
+    b.writeUInt32BE(8 + payload.length, 0); b.write(type, 4, 'ascii'); payload.copy(b, 8);
+    return b;
+  };
+  const makeMp4 = (durationTicks, timescale) => {
+    const mvhd = Buffer.alloc(100);
+    mvhd.writeUInt32BE(0, 0); // version 0
+    mvhd.writeUInt32BE(timescale, 12);
+    mvhd.writeUInt32BE(durationTicks, 16);
+    return Buffer.concat([box('ftyp', Buffer.from('M4A isom')), box('moov', box('mvhd', mvhd)), Buffer.alloc(32)]);
+  };
+  add('VOX-22', 'audio duration validation', true,
+    Math.abs(mp4DurationSeconds(makeMp4(7000, 1000)) - 7) < 0.001,
+    'a 7-second MP4 is measured from moov/mvhd (timescale + duration)');
+  add('VOX-23', 'audio duration validation', true,
+    Math.abs(mp4DurationSeconds(makeMp4(60000, 1000)) - 60) < 0.001,
+    'a 60-second MP4 is measured as 60 s (over the bound)');
+  add('VOX-24', 'audio duration validation', null,
+    mp4DurationSeconds(makeMp4(7000, 1000).subarray(0, 30)),
+    'a truncated moov box is UNVERIFIABLE (null)');
+
+  // ── v2.6.2: accepted-format policy + the dispatcher ────────────────────
+  add('VOX-25', 'audio validation', true,
+    Math.abs(measuredAudioDurationSeconds('audio/webm', makeWebm(5000, 1_000_000)) - 5) < 0.001
+      && Math.abs(measuredAudioDurationSeconds('audio/mp4', makeMp4(7000, 1000)) - 7) < 0.001
+      && Math.abs(measuredAudioDurationSeconds('audio/wav', makeWav(2)) - 2) < 0.001,
+    'the dispatcher measures the correct parser per container');
+  const oggBytes = Buffer.concat([Buffer.from([0x4f, 0x67, 0x67, 0x53]), Buffer.alloc(40)]);
+  const mp3Bytes = Buffer.concat([Buffer.from([0xff, 0xe0]), Buffer.alloc(40)]);
+  add('VOX-26', 'audio validation', true,
+    audioFormatRejectedByPolicy(oggBytes) && audioFormatRejectedByPolicy(mp3Bytes)
+      && !audioSignatureOk('audio/ogg', oggBytes) && !audioSignatureOk('audio/mpeg', mp3Bytes),
+    'Ogg and MP3 are detected but NOT accepted — their duration cannot be verified server-side');
+  add('VOX-27', 'audio validation', true,
+    typeof DURATION_POLICY === 'object' && DURATION_POLICY['audio/webm'].includes('EBML')
+      && DURATION_POLICY['audio/mp4'].includes('mvhd') && DURATION_POLICY.rejected.includes('ogg'),
+    'the per-container duration-verification policy is published, not implied');
 
   return { suite: 'voice' };
 }

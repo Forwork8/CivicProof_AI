@@ -40,6 +40,7 @@
  */
 import { chromium } from 'playwright';
 import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
+import { computeSourceFingerprint } from '../tests/fingerprint.mjs';
 
 const BASE = process.env.BROWSER_GATES_BASE || 'http://127.0.0.1:3210';
 const VIEWPORTS = [
@@ -777,6 +778,35 @@ async function main() {
       !bodyD1.includes('STALE-ROUTE-MARKER') && !bodyD2.includes('STALE-ROUTE-MARKER'),
       'late response after unmount/route change never renders anywhere');
     await ctxD.close();
+
+    // BR-18e (v2.6.2): session clearing also resets the EDITABLE LETTER
+    // IDENTITY (name + reference) — sensitive working state that previously
+    // survived a clear inside the relay.
+    const ctxE = await browser.newContext({ viewport: { width: 1366, height: 768 } });
+    const pageE = await ctxE.newPage();
+    await pageE.goto(BASE + '/clarification', { waitUntil: 'networkidle' });
+    // The two letter-identity inputs follow the note/reference inputs.
+    const nameInput = pageE.locator('input[maxlength="120"]');
+    const refInput = pageE.locator('input[maxlength="80"]');
+    await nameInput.fill('Custom Sensitive Name');
+    await refInput.fill('SENSITIVE-REF-9');
+    await pageE.waitForTimeout(400); // relay write-through settles
+    await pageE.locator('.nav-item', { hasText: /Settings & privacy|সেটিংস ও গোপনীয়তা/ }).first().click();
+    await pageE.waitForTimeout(400);
+    await pageE.locator('button:has-text("Clear session data"), button:has-text("সেশনের তথ্য মুছুন")').first().click();
+    await pageE.waitForTimeout(300);
+    await pageE.locator('button:has-text("Clear records"), button:has-text("তথ্য মুছুন")').first().click();
+    await pageE.waitForTimeout(600);
+    await pageE.locator('.nav-item', { hasText: /Clarification letter|ব্যাখ্যার আবেদন/ }).first().click();
+    await pageE.waitForTimeout(800);
+    const bodyE = await pageE.evaluate(() => document.body.innerText);
+    const nameAfter = await nameInput.inputValue();
+    const refAfter = await refInput.inputValue();
+    record('BR-18e session clearing resets the editable letter identity', '1366x768',
+      !bodyE.includes('SENSITIVE-REF-9') && !bodyE.includes('Custom Sensitive Name')
+        && nameAfter !== 'Custom Sensitive Name' && refAfter !== 'SENSITIVE-REF-9',
+      'the editable letter name/reference never survive a session clear');
+    await ctxE.close();
   }
 
   // ══════════════ Bengali-UI passes (desktop + mobile) ══════════════════
@@ -822,11 +852,17 @@ async function main() {
   await browser.close();
 
   const passed = results.filter((r) => r.passed).length;
+  // v2.6.2 (Prompt 09 Task 9): the reproducible source fingerprint for the
+  // APP surface the browser suite exercises (engine + app routes,
+  // components, middleware, next config) — proves a committed browser-gates
+  // report was produced from exactly this source tree.
+  const sourceFingerprint = computeSourceFingerprint('app');
   const report = {
     runDate: new Date().toISOString(),
     tool: 'Playwright (chromium headless; fake media device for the voice lifecycle) against the production build on ' + BASE,
     viewports: VIEWPORTS.map((v) => v.name),
     browsers: ['chromium ' + (await chromiumExecutableVersion())],
+    sourceFingerprint,
     total: results.length,
     passed,
     failed: results.length - passed,

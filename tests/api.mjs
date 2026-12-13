@@ -33,7 +33,35 @@ for(const [name,body,status] of [
 let limited=false;
 for(let i=0;i<12;i++){const r=await A.POST(new Request('https://civicproof.test/api/assistant',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:'হারানো পাসপোর্টের জন্য কী কাগজ লাগবে?',sessionId:'api-test-session'})}));if(r.status===429){limited=true;break;}}
 assert.ok(limited,'session rate limit eventually refuses');console.log('PASS API: assistant rate limit');
-delete process.env.AI_ENABLED;console.log('Assistant API validation passed.');
+delete process.env.AI_ENABLED;
+
+// ── v2.6.2 assistant scenarios: paid-protection vs general abuse (separated) ──
+// A paid provider key WITHOUT the distributed protection store must produce a
+// clearly labeled OFFLINE response (never 429, never live), while genuine
+// session abuse is still rate-limited with the paid key present.
+const prevPaidKey = process.env.OPENAI_API_KEY;
+try {
+  process.env.OPENAI_API_KEY = 'sk-test-paid-scenario-only';
+  const paidResp = await A.POST(new Request('https://civicproof.test/api/assistant', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: 'হারানো পাসপোর্টের জন্য কী কাগজ লাগবে?', sessionId: 'paid-protection-scenario' }) }));
+  assert.equal(paidResp.status, 200, 'protection-blocked paid path answers 200, not 429');
+  const paidBody = await paidResp.json();
+  assert.equal(paidBody.mode, 'offline', 'blocked paid inference falls back to the labeled offline mode');
+  assert.ok(/NOT activated|not activated/.test(paidBody.note || ''), 'the offline note states the protection reason: ' + (paidBody.note || '').slice(0, 120));
+  assert.ok(paidBody.evidence.length > 0, 'offline evidence still attached');
+  console.log('PASS API: assistant paid-protection → labeled offline (not 429)');
+  let abuseLimited = false;
+  for (let i = 0; i < 12; i++) {
+    const r = await A.POST(new Request('https://civicproof.test/api/assistant', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: 'হারানো পাসপোর্টের জন্য কী কাগজ লাগবে?', sessionId: 'paid-abuse-scenario' }) }));
+    if (r.status === 429) { abuseLimited = true; break; }
+  }
+  assert.ok(abuseLimited, 'genuine session abuse is still rate-limited even while the paid provider is protection-blocked');
+  console.log('PASS API: assistant abuse still rate-limited (protection ≠ abuse exemption)');
+} finally {
+  if (prevPaidKey === undefined) delete process.env.OPENAI_API_KEY; else process.env.OPENAI_API_KEY = prevPaidKey;
+  const { resetLimitsForTest: rl } = await import(pathToFileURL(process.cwd()+'/lib/civic/ai/limits.mjs').href);
+  rl();
+}
+console.log('Assistant API validation passed.');
 
 // ── Transcribe route (v2.6.1): explicit-enable gate + server-side validation ──
 // The next/server shim lets the route module import without a Next.js server.
@@ -83,6 +111,32 @@ try {
   assert.equal(pActualTooLong.status, 413, 'a 31s WAV measured from the RIFF header is refused regardless of the declared duration'); console.log('PASS API: transcribe actual WAV duration enforced');
   const pBadMime = await T.POST(tForm({ consent: 'true', audio: new Blob([Buffer.concat([Buffer.from([0xff, 0xe0]), Buffer.alloc(120, 0x11)])], { type: 'audio/wav' }), durationMs: '1000' }));
   assert.equal(pBadMime.status, 400, 'declared MIME must match the container signature'); console.log('PASS API: transcribe MIME-signature mismatch rejected');
+
+  // ── v2.6.2: server-side duration measurement for EVERY accepted container ──
+  const ebmlSize=(v)=>{if(v<0x80){const b=Buffer.alloc(1);b.writeUInt8(v|0x80);return b;}const b=Buffer.alloc(2);b.writeUInt16BE(v|0x4000);return b;};
+  const el=(id,p)=>Buffer.concat([id,ebmlSize(p.length),p]);
+  const makeWebm=(durationUnits,timescale=1_000_000,omitDuration=false)=>{
+    const header=el(Buffer.from([0x1a,0x45,0xdf,0xa3]),Buffer.alloc(8,1));
+    const children=[];const scale=Buffer.alloc(4);scale.writeUInt32BE(timescale);
+    children.push(el(Buffer.from([0x2a,0xd7,0xb1]),scale));
+    if(!omitDuration){const d=Buffer.alloc(8);d.writeDoubleBE(durationUnits);children.push(el(Buffer.from([0x44,0x89]),d));}
+    const info=el(Buffer.from([0x15,0x49,0xa9,0x66]),Buffer.concat(children));
+    const seg=Buffer.from([0x18,0x53,0x80,0x67,0x01,0xff,0xff,0xff,0xff,0xff,0xff,0xff]);
+    return Buffer.concat([header,seg,info,Buffer.alloc(64)]);
+  };
+  const box=(type,payload)=>{const b=Buffer.alloc(8+payload.length);b.writeUInt32BE(8+payload.length,0);b.write(type,4,'ascii');payload.copy(b,8);return b;};
+  const makeMp4=(ticks,timescale)=>{const mvhd=Buffer.alloc(100);mvhd.writeUInt32BE(0,0);mvhd.writeUInt32BE(timescale,12);mvhd.writeUInt32BE(ticks,16);return Buffer.concat([box('ftyp',Buffer.from('M4A isom')),box('moov',box('mvhd',mvhd)),Buffer.alloc(32)]);};
+  const pOggRejected = await T.POST(tForm({ consent: 'true', audio: new Blob([Buffer.concat([Buffer.from([0x4f,0x67,0x67,0x53]),Buffer.alloc(400)])], { type: 'audio/ogg' }), durationMs: '2000' }));
+  assert.equal(pOggRejected.status, 400, 'Ogg is rejected by format policy (duration unverifiable server-side)'); console.log('PASS API: transcribe Ogg rejected by format policy');
+  const pWebmTooLong = await T.POST(tForm({ consent: 'true', audio: new Blob([makeWebm(45000)], { type: 'audio/webm' }), durationMs: '2000' }));
+  assert.equal(pWebmTooLong.status, 413, 'a 45s WebM measured from the EBML Info is refused regardless of the declared duration'); console.log('PASS API: transcribe WebM actual duration enforced');
+  const pWebmNoDuration = await T.POST(tForm({ consent: 'true', audio: new Blob([makeWebm(0, 1_000_000, true)], { type: 'audio/webm' }), durationMs: '2000' }));
+  assert.equal(pWebmNoDuration.status, 400, 'a WebM without a measurable Duration element is rejected as unverifiable'); console.log('PASS API: transcribe unverifiable duration rejected');
+  const pMp4TooLong = await T.POST(tForm({ consent: 'true', audio: new Blob([makeMp4(60000, 1000)], { type: 'audio/mp4' }), durationMs: '2000' }));
+  assert.equal(pMp4TooLong.status, 413, 'a 60s MP4 measured from moov/mvhd is refused'); console.log('PASS API: transcribe MP4 actual duration enforced');
+  const pProtected = await T.POST(tForm({ consent: 'true', audio: new Blob([makeWebm(5000)], { type: 'audio/webm' }), durationMs: '5000' }));
+  assert.equal(pProtected.status, 503, 'a fully valid paid transcription request is refused while the distributed protection store is unconfigured');
+  assert.ok(String((await pProtected.json()).error || '').includes('not activated'), 'the refusal is honestly labeled as a protection gate, not a client error'); console.log('PASS API: transcribe paid protection gate labeled (503)');
 } finally {
   if (prevTrEnabled === undefined) delete process.env.AI_TRANSCRIPTION_ENABLED; else process.env.AI_TRANSCRIPTION_ENABLED = prevTrEnabled;
   if (prevTrProvider === undefined) delete process.env.AI_TRANSCRIPTION_PROVIDER; else process.env.AI_TRANSCRIPTION_PROVIDER = prevTrProvider;

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CivicProof AI — One-Page Project Summary</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  @page { size: 210mm 297mm; margin: 0; }
+  html, body { margin: 0; padding: 0; width: 210mm; background: #fafbf8; }
+  .page { width: 210mm; height: 297mm; position: relative; background: #fafbf8; box-sizing: border-box; padding: 11mm 12mm 9mm 12mm; font-family: Inter, 'Segoe UI', Arial, sans-serif; color: #233c34; display: flex; flex-direction: column; }
+  @media screen {
+    html { height: auto; display: flex; justify-content: center; background: #e8ece7; }
+    body { transform-origin: top center; scale: min(1, calc(100vw / 794px)); margin: 0 auto; box-shadow: 0 0 40px rgba(0,0,0,0.18); }
+  }
+  .kicker { font-size: 7.2px; letter-spacing: 1.6px; font-weight: 600; color: #5f794d; text-transform: uppercase; }
+  h1 { font-size: 25px; font-weight: 800; letter-spacing: -0.6px; margin: 2px 0 3px 0; color: #225b48; }
+  h1 span { color: #a96a26; }
+  .sub { font-size: 9px; color: #5a6a5f; line-height: 1.45; margin-bottom: 3px; }
+  .rule { border: 0; border-top: 2.4px solid #225b48; margin: 6px 0 8px 0; }
+  h2 { font-size: 10.6px; font-weight: 700; color: #225b48; margin: 7px 0 2.5px 0; letter-spacing: -0.1px; }
+  p { font-size: 9.1px; line-height: 1.5; color: #3c4a42; margin: 0 0 3px 0; text-align: left; }
+  .cols { display: flex; gap: 7mm; flex: 1 1 auto; min-height: 0; }
+  .col { flex: 1 1 0; min-width: 0; }
+  ul { margin: 0 0 4px 0; padding-left: 12px; }
+  li { font-size: 9.1px; line-height: 1.5; color: #3c4a42; margin-bottom: 2px; }
+  li b { color: #233c34; }
+  table { width: 100%; border-collapse: collapse; margin: 2px 0 4px 0; }
+  th { background: #eaf0e4; color: #2f4a38; font-size: 8.2px; text-align: left; padding: 3.2px 5px; font-weight: 700; }
+  td { font-size: 8.2px; line-height: 1.42; padding: 3px 5px; border-bottom: 0.6px solid #e2e8dd; color: #3c4a42; vertical-align: top; }
+  td.r { font-weight: 700; color: #225b48; white-space: nowrap; }
+  .tag { display: inline-block; background: #eaf0e4; color: #2f4a38; border-radius: 8px; padding: 1.6px 7px; font-size: 7.6px; font-weight: 600; margin: 0 3px 3px 0; }
+  .footer { border-top: 1.4px solid #225b48; margin-top: 7px; padding-top: 4.5px; font-size: 8.2px; line-height: 1.5; color: #3c4a42; }
+  .footer b { color: #225b48; }
+  .note { font-size: 7.6px; color: #6d7a70; font-style: italic; margin-top: 3px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="kicker">Team AGI · International AI Builders Congress 2026 · CivicSphere AI / Transparent Government</div>
+  <h1>CivicProof <span>AI</span> — Evidence Before Action</h1>
+  <div class="sub">Independent prototype. Synthetic documents only. No government affiliation, no real citizen data. Browser-local document intelligence + evidence-grounded preparation for Bangladesh e-Passport re-issue.</div>
+  <hr class="rule">
+
+  <div class="cols">
+    <div class="col">
+      <h2>1 · Citizen problem &amp; target users</h2>
+      <p>Citizens preparing an e-Passport re-issue face identity fields that differ between documents (a one-letter name mismatch), rules that change with circumstances (lost passport, correction, marital change), and occasional counter requests they cannot tie to any published instruction. The result: repeated trips, guesswork, fear of doing something wrong. <b>Target users:</b> Bengali-first citizens preparing a re-issue, plus clerks who need a legible, evidence-linked preparation file — not a claim of eligibility.</p>
+
+      <h2>2 · The CivicProof solution</h2>
+      <p>A Bangla-first bilingual browser workspace that makes the evidence visible <b>before</b> the office visit: document intelligence with human confirmation, a six-state conservative comparison, a checklist that changes with circumstances, an assistant that quotes the exact official passages, a citizen-reported timeline, and an editable clarification letter. Nothing is ever submitted automatically.</p>
+
+      <h2>3 · The Amina Rahman demonstration (one click, reproducible)</h2>
+      <p>Two synthetic samples — NID “Amina Rahman”, passport “Amina Rahaman”, DOB consistent. Live in-browser OCR on the sample images; every extracted field is confirmed by the user. The engine identifies the one-letter discrepancy, preserves original and normalized values, and drafts the bilingual clarification. An unsupported demand (a bank statement) is honestly answered with an explicit <b>needs-official-clarification</b> result — missing information is never treated as proof that a request is unlawful.</p>
+
+      <h2>4 · Actual architecture (AI + deterministic, honestly separated)</h2>
+      <ul>
+        <li><b>Deterministic core (authoritative):</b> three-valued comparison (explicit UNKNOWN), conditional rules, BM25 + hashed-lexical-vector + RRF hybrid retrieval over 12 official sources and 28 clause-level evidence chunks.</li>
+        <li><b>AI layers (gated):</b> browser-local Tesseract OCR; LLM generation where the model <b>never authors the visible answer</b> — validated claims + verbatim evidence only, engine abstentions override model confidence; optional voice behind an explicit opt-in with server-measured duration for every accepted container.</li>
+        <li><b>Fail-closed security:</b> paid inference requires the distributed rate-limit store unconditionally; the offline workflow never depends on any external service.</li>
+      </ul>
+
+      <h2>5 · Privacy &amp; uncertainty safeguards</h2>
+      <p>Raw files and OCR never leave the browser; a defense-in-depth outbound guard (measured 0/71 observed leaks on fictional fixtures, incl. the local Presidio service) runs before any external inference; session state is memory-only with explicit clearing; every answer cites verbatim passages; abstention is explicit. A SYNTHETIC watermark is a demo guard — never treated as proof a file contains no real personal data.</p>
+    </div>
+
+    <div class="col">
+      <h2>6 · Measured evaluation results (and limitations)</h2>
+      <table>
+        <tr><th>Evidence</th><th>Result</th><th>Honest limitation</th></tr>
+        <tr><td>Offline regression</td><td class="r">414/414</td><td>developer-authored</td></tr>
+        <tr><td>Behavioral browser suite</td><td class="r">121 checks</td><td>local build</td></tr>
+        <tr><td>DB permissions (RLS + workflow authority)</td><td class="r">54/54</td><td>hosted Supabase not configured</td></tr>
+        <tr><td>Retrieval (held-out)</td><td class="r">Hit@5 19/20 · MRR 0.950</td><td>20 queries; no neural embeddings</td></tr>
+        <tr><td>OCR (frozen fixtures)</td><td class="r">name 19/20 · DOB 18/20</td><td>classification 12/20</td></tr>
+        <tr><td>Privacy pipeline</td><td class="r">0/71 leaks</td><td>fictional formats only</td></tr>
+        <tr><td>Voice (provider-aware)</td><td class="r">English WER 3.1%</td><td>Bengali/Banglish failed → voice disabled in production</td></tr>
+        <tr><td>LLM</td><td class="r">sandbox smoke (glm-4-plus)</td><td>production runs the labeled offline path</td></tr>
+      </table>
+      <p>Artifacts are generated (<b>public/reports/*.json</b>), each carries a reproducible SHA-256 source fingerprint, and registry evidence is drift-guarded by automated SYNC checks.</p>
+
+      <h2>7 · Business-model hypothesis (untested)</h2>
+      <p>Free citizen preparation workspace (trust) → optional assisted-preparation and readiness-review services (freemium) → licensing the evidence-grounding, audit and reviewer-workflow layer to legal-aid clinics, NGOs and, after specialist rule review and authorization, service desks. <b>No revenue, customers or partnerships exist today.</b></p>
+
+      <h2>8 · Potential impact &amp; next steps</h2>
+      <p>Fewer wasted office trips, legible evidence files for clerks, and a respectful channel for clarifying unexpected document requests — one service done honestly rather than many done superficially.</p>
+      <div>
+        <span class="tag">specialist rule review (19 draft mappings)</span>
+        <span class="tag">recorded 3-minute video</span>
+        <span class="tag">production credentials for optional AI layers</span>
+        <span class="tag">real usability study (n=10, not yet conducted)</span>
+      </div>
+
+      <h2>9 · Team &amp; canonical links</h2>
+      <p><b>Team AGI</b> (project lead: Adil). Every claim is limited to what was actually executed and measured; nothing about users, customers, partnerships or legal authority is claimed.</p>
+      <div class="footer">
+        <b>Deployment:</b> https://civic-ten-nu.vercel.app/ · <b>Source:</b> https://github.com/Shamimhasan8/CivicProof_AI (the deployment publishes its exact version and committing commit) · <b>Video:</b> storyboard ready (VIDEO_SCRIPT.md), <b>not recorded or uploaded</b>.
+      </div>
+      <div class="note">One page. Generated 2026-12-13 from the v2.6.2 release tree; numbers come from the generated reports, not hand entry.</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

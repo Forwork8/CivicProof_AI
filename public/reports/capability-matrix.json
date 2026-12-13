@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T16:02:47.463Z",
+  "generatedAt": "2026-12-13T13:06:46.630Z",
   "rule": "Implementation status, local tests, deployment configuration and runtime verification are SEPARATE fields; a single global \"implemented\" badge is forbidden.",
   "count": 13,
   "implemented": 12,
@@ -16,8 +16,8 @@
       "localTested": true,
       "deployedConfig": true,
       "runtime": "runtime-verified",
-      "verifiedAt": "2026-12-12",
-      "verifiedEnv": "production build (browser-local execution; 396/396 offline suite — public/reports/evaluation.json)",
+      "verifiedAt": "2026-12-13",
+      "verifiedEnv": "offline regression suite (414/414 offline suite — public/reports/evaluation.json; count guarded by SYNC-01 against drift)",
       "algorithm": "Normalization + explicit UNKNOWN three-valued logic; deterministic findings outrank model confidence",
       "artifact": "public/reports/evaluation.json",
       "limitations": [
@@ -33,8 +33,8 @@
       "localTested": true,
       "deployedConfig": true,
       "runtime": "runtime-verified",
-      "verifiedAt": "2026-12-11",
-      "verifiedEnv": "local benchmark on synthetic fixtures (name 19/20, DOB 18/20, ~294 ms avg)",
+      "verifiedAt": "2026-12-13",
+      "verifiedEnv": "local benchmark on FROZEN synthetic fixtures (name 19/20, DOB 18/20, classification 12/20; the measured average latency lives in public/reports/ocr-evaluation.json — machine-dependent, never hardcoded here; accuracy numbers guarded by SYNC-03)",
       "algorithm": "Tesseract.js 5 worker OCR; PDF.js 4.10 text/first-page-OCR; magic-byte validation",
       "artifact": "public/reports/ocr-evaluation.json",
       "limitations": [
@@ -157,7 +157,7 @@
       "deployedConfig": false,
       "runtime": "local-verification-only",
       "verifiedAt": "2026-12-11",
-      "verifiedEnv": "embedded PostgreSQL 16 via pgserver + Supabase auth shim (38/38 RLS + workflow matrix)",
+      "verifiedEnv": "embedded PostgreSQL 16 via pgserver + Supabase auth shim (54/54 RLS + workflow matrix incl. migration 0004 negative authorization tests; count guarded by SYNC-02)",
       "algorithm": "RLS deny-by-default + transactional SQL functions + append-only audit chain (prev_hash-bound)",
       "artifact": "public/reports/supabase-rls.json",
       "limitations": [
@@ -176,7 +176,7 @@
       "runtime": "local-verification-only",
       "verifiedAt": "2026-12-12",
       "verifiedEnv": "provider-aware benchmark on the selected zai provider through the production transcribeAudio() path (English WER 3.1%, 8/10) — HOST-LOCAL SANDBOX ONLY, never the production deployment",
-      "algorithm": "MediaRecorder → bounded /api/transcribe under an EXPLICIT AI_TRANSCRIPTION_ENABLED=true gate → ONE canonical transcription provider identity for capability reporting, authorization, rate limit, budget and invocation; strict MIME↔container validation; server-side duration validation (RIFF-measured WAV + bounded declared duration); server-enforced consent",
+      "algorithm": "MediaRecorder → bounded /api/transcribe under an EXPLICIT AI_TRANSCRIPTION_ENABLED=true gate → ONE canonical transcription provider identity for capability reporting, authorization, rate limit, budget and invocation; strict MIME↔container validation with a server-verified FORMAT POLICY (WAV/RIFF, WebM/EBML Info, MP4/mvhd measured server-side; Ogg/MP3 rejected as unverifiable — every accepted container is measured, unmeasurable audio is rejected, never client-trusted); server-enforced consent",
       "artifact": "public/reports/voice-evaluation.json (provider-aware run)",
       "limitations": [
         "Voice requires an EXPLICIT AI_TRANSCRIPTION_ENABLED=true opt-in: an unset variable never enables it, and the production deployment has no transcription credentials, so the microphone action renders clearly disabled with the exact owner action",
@@ -195,11 +195,11 @@
       "runtime": "not-configured",
       "verifiedAt": null,
       "verifiedEnv": null,
-      "algorithm": "Upstash /multi-exec atomic INCR+EXPIRE NX (two-dimensional REST transaction; BOTH command results validated); fail-closed paid inference when required protection is unconfigured/unreachable/malformed/partial; separate LLM/embedding/transcription daily budgets; HMAC identifiers",
+      "algorithm": "Upstash /multi-exec atomic INCR+EXPIRE NX (two-dimensional REST transaction; BOTH command results validated); PAID external inference requires the shared store UNCONDITIONALLY (v2.6.2 activation policy — unconfigured/malformed/unreachable/partial stores block paid calls, with conservative paid budgets by default and provider-specific budget kinds); general request abuse protection separated from paid authorization; HMAC identifiers",
       "artifact": "tests/suites/ai.mjs + privacyGuard.mjs (validated transport seams incl. 25-request concurrency seam)",
       "limitations": [
         "No real Upstash credentials exist — real-store concurrency is UNVERIFIED (transport tests are seams, not service verification)",
-        "Without the store, windows are per-instance only and paid providers fail closed whenever RATE_LIMIT_REQUIRED is set"
+        "Without the store, windows are per-instance only and paid inference is blocked outright — protection is mandatory by default, not behind RATE_LIMIT_REQUIRED"
       ]
     },
     {

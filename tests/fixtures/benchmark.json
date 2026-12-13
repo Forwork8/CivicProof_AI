@@ -1416,6 +1416,12 @@
     "source": "phones and dates never reach the provider prompt"
   },
   {
+    "id": "AI-16b",
+    "group": "ai privacy",
+    "expected": true,
+    "source": "the fully serialized outbound request body carries no raw phone, date or long-digit identifier — placeholders only"
+  },
+  {
     "id": "AI-17",
     "group": "ai structured output",
     "expected": {
@@ -1475,37 +1481,49 @@
     "id": "AI-21e-malformed",
     "group": "ai rate limits",
     "expected": true,
-    "source": "malformed store (malformed) never bypasses limits and fail-closes paid providers"
+    "source": "store failure (malformed): request windows degrade per-instance for everyone; paid EXTERNAL inference is blocked unconditionally"
   },
   {
     "id": "AI-21e-command-error",
     "group": "ai rate limits",
     "expected": true,
-    "source": "malformed store (command-error) never bypasses limits and fail-closes paid providers"
+    "source": "store failure (command-error): request windows degrade per-instance for everyone; paid EXTERNAL inference is blocked unconditionally"
   },
   {
     "id": "AI-21e-http-error",
     "group": "ai rate limits",
     "expected": true,
-    "source": "malformed store (http-error) never bypasses limits and fail-closes paid providers"
+    "source": "store failure (http-error): request windows degrade per-instance for everyone; paid EXTERNAL inference is blocked unconditionally"
   },
   {
     "id": "AI-21e-unreachable",
     "group": "ai rate limits",
     "expected": true,
-    "source": "malformed store (unreachable) never bypasses limits and fail-closes paid providers"
+    "source": "store failure (unreachable): request windows degrade per-instance for everyone; paid EXTERNAL inference is blocked unconditionally"
   },
   {
     "id": "AI-21f",
     "group": "ai rate limits",
     "expected": true,
-    "source": "required distributed protection + NO store configuration blocks paid requests (fail-closed, never falls back to per-instance)"
+    "source": "a paid provider MISCONFIGURED without a store still serves the labeled offline path — the request gate is general abuse protection, never a paid enabler"
   },
   {
     "id": "AI-21g",
     "group": "ai rate limits",
     "expected": true,
-    "source": "required distributed protection + NO store configuration blocks paid budget consumption"
+    "source": "paid external inference with NO store configuration is blocked outright"
+  },
+  {
+    "id": "AI-21l",
+    "group": "ai rate limits",
+    "expected": true,
+    "source": "RATE_LIMIT_REQUIRED unset does NOT relax the paid-inference block — protection is mandatory by default"
+  },
+  {
+    "id": "AI-21l2",
+    "group": "ai rate limits",
+    "expected": true,
+    "source": "the activation-policy helper reports unconfigured protection with the exact owner action"
   },
   {
     "id": "AI-21h",
@@ -1514,10 +1532,16 @@
     "source": "the free sandbox provider is unaffected — the deterministic offline citizen workflow never depends on Redis"
   },
   {
+    "id": "AI-21m",
+    "group": "ai rate limits",
+    "expected": true,
+    "source": "a malformed store endpoint counts as unconfigured and blocks paid inference"
+  },
+  {
     "id": "AI-21i",
     "group": "ai rate limits",
     "expected": true,
-    "source": "a transaction missing the EXPIRE result object fails closed for paid providers (both command results validated)"
+    "source": "a transaction missing the EXPIRE result object fails closed for paid external inference (both command results validated)"
   },
   {
     "id": "AI-21j",
@@ -1530,6 +1554,18 @@
     "group": "ai rate limits",
     "expected": true,
     "source": "25 concurrent requests through one shared atomic store seam are counted exactly (26th refused) — seam-level test, NOT real-store verification"
+  },
+  {
+    "id": "AI-21n",
+    "group": "ai rate limits",
+    "expected": true,
+    "source": "paid providers default to conservative budgets (200/day vs 500 free); explicit owner values are honored as authorized decisions"
+  },
+  {
+    "id": "AI-22",
+    "group": "ai provider activation gate",
+    "expected": true,
+    "source": "OPENAI_API_KEY without the distributed protection store leaves the paid provider NOT activated — the external call itself refuses"
   },
   {
     "id": "LTR-en-01",
@@ -2051,13 +2087,13 @@
     "id": "RL-03",
     "group": "distributed rate limiting",
     "expected": true,
-    "source": "malformed store response + RATE_LIMIT_REQUIRED + paid provider ⇒ blocked (fail-closed)"
+    "source": "a malformed store response blocks paid external inference (fail-closed, unconditional — no flag needed)"
   },
   {
     "id": "RL-04",
     "group": "distributed rate limiting",
     "expected": true,
-    "source": "required-but-failed store blocks PAID providers while the free sandbox provider stays usable (labeled)"
+    "source": "a failed store degrades request windows to per-instance for everyone (labeled) — the offline citizen path is never disabled"
   },
   {
     "id": "RL-05",
@@ -2376,5 +2412,77 @@
     "group": "audio duration validation",
     "expected": null,
     "source": "a truncated header yields null"
+  },
+  {
+    "id": "VOX-19",
+    "group": "audio duration validation",
+    "expected": true,
+    "source": "a 5-second WebM is measured from the EBML Info (TimecodeScale + Duration)"
+  },
+  {
+    "id": "VOX-20",
+    "group": "audio duration validation",
+    "expected": true,
+    "source": "a 45-second WebM is measured as 45 s (over the 30 s bound) — not the client claim"
+  },
+  {
+    "id": "VOX-21",
+    "group": "audio duration validation",
+    "expected": null,
+    "source": "a WebM without a Duration element is UNVERIFIABLE (null) — callers reject it, never trust the declared duration"
+  },
+  {
+    "id": "VOX-22",
+    "group": "audio duration validation",
+    "expected": true,
+    "source": "a 7-second MP4 is measured from moov/mvhd (timescale + duration)"
+  },
+  {
+    "id": "VOX-23",
+    "group": "audio duration validation",
+    "expected": true,
+    "source": "a 60-second MP4 is measured as 60 s (over the bound)"
+  },
+  {
+    "id": "VOX-24",
+    "group": "audio duration validation",
+    "expected": null,
+    "source": "a truncated moov box is UNVERIFIABLE (null)"
+  },
+  {
+    "id": "VOX-25",
+    "group": "audio validation",
+    "expected": true,
+    "source": "the dispatcher measures the correct parser per container"
+  },
+  {
+    "id": "VOX-26",
+    "group": "audio validation",
+    "expected": true,
+    "source": "Ogg and MP3 are detected but NOT accepted — their duration cannot be verified server-side"
+  },
+  {
+    "id": "VOX-27",
+    "group": "audio validation",
+    "expected": true,
+    "source": "the per-container duration-verification policy is published, not implied"
+  },
+  {
+    "id": "SYNC-01",
+    "group": "evidence sync",
+    "expected": true,
+    "source": "registry engine count 414/414 vs actual 414/414 offline cases — registry and generated evaluation must agree"
+  },
+  {
+    "id": "SYNC-02",
+    "group": "evidence sync",
+    "expected": true,
+    "source": "registry DB count 54/54 vs supabase-rls.json 54/54"
+  },
+  {
+    "id": "SYNC-03",
+    "group": "evidence sync",
+    "expected": true,
+    "source": "registry OCR evidence (name/dob/type) vs ocr-evaluation.json name 19/20 · dob 18/20 · type 12/20 · 296ms"
   }
 ]

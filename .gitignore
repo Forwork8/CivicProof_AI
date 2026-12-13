@@ -51,3 +51,7 @@ yarn-error.log*
 # Python caches
 __pycache__/
 *.pyc
+
+# Python virtual environments (local privacy service)
+.venv/
+venv/

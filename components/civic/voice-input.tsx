@@ -30,11 +30,14 @@ import React, { useEffect, useRef, useState } from 'react';
 
 const MAX_MS = 30000;
 const TRANSCRIBE_TIMEOUT_MS = 60000;
-/** Recording formats requested from the browser, with the upload extension derived from the ACTUAL container. */
-const CANDIDATE_MIMES = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/ogg', 'audio/mp4'];
+/** Recording formats requested from the browser, with the upload extension derived from the ACTUAL container.
+ *  Server-accepted containers only (v2.6.2): WebM and MP4 are the MediaRecorder
+ *  formats whose duration the server measures (EBML Info / moov-mvhd). Ogg and
+ *  MP3 are intentionally absent — the server rejects them because their
+ *  duration cannot be bounded server-side without full codec parsing. */
+const CANDIDATE_MIMES = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4;codecs=mp4a.40.2', 'audio/mp4'];
 const EXT_OF_MIME: Record<string, string> = {
   'audio/webm': '.webm',
-  'audio/ogg': '.ogg',
   'audio/mp4': '.mp4',
 };
 

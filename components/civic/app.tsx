@@ -211,6 +211,36 @@ let ocrGeneration = 0;
 let demandGeneration = 0;
 let assistantAbortController: AbortController | null = null;
 let demandAbortController: AbortController | null = null;
+/*
+ * BUSY-OWNERSHIP (v2.6.2 fix of a real v2.6.1 defect): an invalidated run
+ * (question edited, request edited, session cleared while pending) is
+ * aborted and must STILL release the busy flag it holds — otherwise the
+ * Ask/Check/Upload buttons stay permanently disabled on the mounted
+ * instance. A newer run takes ownership first, so a superseded run's
+ * finally skips the reset (the new run owns the flag). Route-change
+ * unmounts make the stale setBusy a harmless no-op (React 18).
+ */
+let assistantBusyOwner: number | null = null;
+let demandBusyOwner: number | null = null;
+let ocrBusyOwner: number | null = null;
+/* Ownership transitions happen ONLY through these module-level helpers (the
+ * react-compiler lint forbids assigning module vars directly inside
+ * components — the same reason invalidate* are module-level functions). */
+function claimAssistantBusy(generation: number) { assistantBusyOwner = generation; }
+function releaseAssistantBusy(generation: number): boolean {
+  if (assistantBusyOwner === generation) { assistantBusyOwner = null; return true; }
+  return false;
+}
+function claimDemandBusy(generation: number) { demandBusyOwner = generation; }
+function releaseDemandBusy(generation: number): boolean {
+  if (demandBusyOwner === generation) { demandBusyOwner = null; return true; }
+  return false;
+}
+function claimOcrBusy(generation: number) { ocrBusyOwner = generation; }
+function releaseOcrBusy(generation: number): boolean {
+  if (ocrBusyOwner === generation) { ocrBusyOwner = null; return true; }
+  return false;
+}
 function invalidateAssistant() {
   assistantGeneration += 1;
   assistantAbortController?.abort();
@@ -756,6 +786,7 @@ export default function CivicApp() {
     // change, logout or session clear invalidates this run's results —
     // including runs still pending inside unmounted instances.
     const generation = ++ocrGeneration;
+    claimOcrBusy(generation);
     const stillCurrent = () => generation === ocrGeneration;
     try {
       const bytes = new Uint8Array(await file.slice(0, 8).arrayBuffer());
@@ -861,7 +892,10 @@ export default function CivicApp() {
       const message = e instanceof Error ? e.message : 'Extraction failed. Try a watermarked TXT sample.';
       setError(message);
     } finally {
-      if (stillCurrent()) setBusy('');
+      // Busy-ownership release (v2.6.2): an invalidated OCR run (session
+      // clear, route change with the instance still mounted) releases the
+      // flag it holds; a NEWER upload took ownership and releases it itself.
+      if (releaseOcrBusy(generation)) setBusy('');
     }
   }
 
@@ -873,6 +907,7 @@ export default function CivicApp() {
     // or an account switch — its late response can never write stale
     // sourceIds or guidance into the working state or the relay.
     const generation = ++demandGeneration;
+    claimDemandBusy(generation);
     demandAbortController?.abort();
     const controller = new AbortController();
     demandAbortController = controller;
@@ -893,7 +928,7 @@ export default function CivicApp() {
       const message = e instanceof Error ? e.message : 'Could not complete the check. Please retry.';
       setError(message);
     } finally {
-      if (generation === demandGeneration) setBusy('');
+      if (releaseDemandBusy(generation)) setBusy('');
     }
   }
 
@@ -905,6 +940,7 @@ export default function CivicApp() {
     // or an account switch are discarded instead of rendered — including
     // responses still pending inside outdated, unmounted instances.
     const generation = ++assistantGeneration;
+    claimAssistantBusy(generation);
     assistantAbortController?.abort();
     const controller = new AbortController();
     assistantAbortController = controller;
@@ -924,7 +960,10 @@ export default function CivicApp() {
       const message = e instanceof Error ? e.message : 'The assistant is unavailable. Please retry.';
       setError(message);
     } finally {
-      if (generation === assistantGeneration) setBusy('');
+      // Release the busy flag when this run still owns it — an aborted run
+      // (question edited mid-flight, session cleared) releases it too, so
+      // the Ask button can never stay permanently disabled.
+      if (releaseAssistantBusy(generation)) setBusy('');
     }
   }
 
@@ -1417,8 +1456,8 @@ export default function CivicApp() {
                 <Shield size={17} />
                 <span>
                   {t(
-                    'Use only clearly watermarked synthetic files. OCR is processed in your browser using Tesseract (English + Bangla). The engine must find a SYNTHETIC marker. Review every field before confirming.',
-                    'শুধু SYNTHETIC লেখা কাল্পনিক ফাইল দিন। Tesseract এই ব্রাউজারেই ইংরেজি ও বাংলা পড়ে। প্রতিটি তথ্য যাচাই করে নিশ্চিত করুন।'
+                    'Use only clearly watermarked fictional files. OCR runs in your browser (Tesseract, English + Bangla). The SYNTHETIC marker is a demonstration instruction — the engine does not verify it, and a marker never proves that a file contains no real personal data. Review every field before confirming.',
+                    'শুধু স্পষ্টভাবে ওয়াটারমার্ক করা কাল্পনিক ফাইল দিন। Tesseract এই ব্রাউজারেই ইংরেজি ও বাংলা OCR করে। SYNTHETIC লেখাটি শুধু ডেমোর নির্দেশ — ইঞ্জিন এটি যাচাই করে না, এবং এটি কখনোই প্রমাণ করে না যে ফাইলে বাস্তব ব্যক্তিগত তথ্য নেই। প্রতিটি তথ্য যাচাই করে নিশ্চিত করুন।'
                   )}
                 </span>
               </div>
@@ -2060,6 +2099,10 @@ export default function CivicApp() {
                       onChange={(e) => {
                         update({ request: e.target.value });
                         setDemandResult(null);
+                        // A request EDIT invalidates any pending demand
+                        // check and aborts its network call (v2.6.2,
+                        // symmetric with the assistant question edit).
+                        invalidateDemand();
                       }}
                       placeholder={t(
                         'For example: I was asked for a bank statement for my passport re-issue.',
@@ -3111,8 +3154,8 @@ export default function CivicApp() {
                   <h4>{t('Clear this tab’s session data', 'এই ট্যাবের সেশনের তথ্য মুছুন')}</h4>
                   <p>
                     {t(
-                      'Removes the fictional fields, checklist selections, timeline events and the saved draft from this browser tab. This prototype keeps no administrative case records or audit history on any server, so clearing this tab removes every record that exists. Downloaded exports are separate files.',
-                      'এই ব্রাউজার ট্যাব থেকে কাল্পনিক তথ্য, তালিকা, ঘটনা ও খসড়া মুছে যাবে। এই প্রোটোটাইপে কোনো সার্ভারে প্রশাসনিক কেস রেকর্ড বা অডিট ইতিহাস নেই, তাই ট্যাব মুছলেই সব রেকর্ড শেষ। ডাউনলোড করা ফাইল আলাদা।'
+                      'Removes the fictional fields, checklist selections, timeline events, question, answer and the saved draft — including the editable letter name and reference — from this browser tab, and stops every pending operation. The public demo keeps no administrative case records or audit history on any server. Note the distinction: if the separate hosted human-review workflow were ever activated, a case submitted there would be an administrative record with an immutable audit trail that this button neither can nor should delete. Downloaded exports are separate files.',
+                      'এই ব্রাউজার ট্যাব থেকে কাল্পনিক তথ্য, তালিকা, ঘটনা, প্রশ্ন-উত্তর ও খসড়া — সহ সম্পাদনযোগ্য চিঠির নাম ও রেফারেন্স — মুছে যাবে, আর চলমান সব কাজ বন্ধ হবে। এই প্রকাশ্য ডেমোতে কোনো সার্ভারে প্রশাসনিক কেস রেকর্ড বা অডিট ইতিহাস নেই। পার্থক্যটি লক্ষ করুন: আলাদা হোস্টেড রিভিউ ব্যবস্থা কখনো চালু হলে সেখানে জমা দেওয়া কেস হবে অপরিবর্তনীয় অডিট ইতিহাসসহ প্রশাসনিক রেকর্ড — যা এই বাটন দিয়ে মোছার কথাও নয়। ডাউনলোড করা ফাইল আলাদা।'
                     )}
                   </p>
                   {resetOpen ? (
@@ -3140,6 +3183,12 @@ export default function CivicApp() {
                             setAssistantQ('');
                             setAssistantResult(null);
                             setDemoStep(0);
+                            // Letter identity resets to the demo defaults too —
+                            // the editable name/reference are sensitive working
+                            // state and must not survive a session clear.
+                            setLetterName('Amina Rahman');
+                            setLetterRef('DEMO-CASE-001');
+                            setLetterLang('bn');
                             setResetOpen(false);
                             clearWorkspaceSnapshot();
                             try { sessionStorage.removeItem('civicproof-v2'); } catch { /* storage unavailable */ }

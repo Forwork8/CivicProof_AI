@@ -105,19 +105,21 @@ export async function run(add) {
     !overLimit.allowed && overLimit.reason === 'session-limit' && overLimit.scope === 'global',
     'the global session window blocks when the store count exceeds the limit');
 
-  // RL-03/04: a malformed store response never bypasses enforcement, and
-  // required-but-failed stores block PAID providers specifically.
-  process.env.RATE_LIMIT_REQUIRED = 'true';
+  // RL-03/04 (v2.6.2): a malformed store response never bypasses enforcement,
+  // and a failed store blocks PAID EXTERNAL INFERENCE unconditionally — while
+  // general request windows degrade honestly to per-instance and the free
+  // provider stays usable.
   const malformedTransport = { fetch: async () => ({ ok: true, json: async () => ({ result: null }) }) };
-  const paidRequired = await consumeAIRequest({ sessionId: 's3', ip: 'i', provider: 'openai', limits: { maxRequestsPerSession: 2, maxRequestsPerIp: 5, dailyBudget: 10 }, transport: malformedTransport });
+  resetLimitsForTest();
+  const paidBudgetRequired = await consumeBudget({ kind: 'llm', limits: { dailyBudget: 5 }, provider: 'openai', transport: malformedTransport });
   add('RL-03', 'distributed rate limiting', true,
-    !paidRequired.allowed && paidRequired.reason === 'distributed-protection-required',
-    'malformed store response + RATE_LIMIT_REQUIRED + paid provider ⇒ blocked (fail-closed)');
+    !paidBudgetRequired.allowed && paidBudgetRequired.reason === 'distributed-protection-required',
+    'a malformed store response blocks paid external inference (fail-closed, unconditional — no flag needed)');
+  const paidRequest = await consumeAIRequest({ sessionId: 's3', ip: 'i', provider: 'openai', limits: { maxRequestsPerSession: 2, maxRequestsPerIp: 5, dailyBudget: 10 }, transport: malformedTransport });
   const freeProvider = await consumeAIRequest({ sessionId: 's5', ip: 'i', provider: 'zai', limits: { maxRequestsPerSession: 2, maxRequestsPerIp: 5, dailyBudget: 10 }, transport: malformedTransport });
   add('RL-04', 'distributed rate limiting', true,
-    freeProvider.allowed,
-    'required-but-failed store blocks PAID providers while the free sandbox provider stays usable (labeled)');
-  delete process.env.RATE_LIMIT_REQUIRED;
+    paidRequest.allowed && freeProvider.allowed,
+    'a failed store degrades request windows to per-instance for everyone (labeled) — the offline citizen path is never disabled');
 
   // RL-05: budget kinds are separated in the store keys.
   let seenKeys = [];

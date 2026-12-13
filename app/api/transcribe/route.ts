@@ -19,10 +19,12 @@ import { consumeAIRequest, consumeBudget } from '@/lib/civic/ai/limits.mjs';
 import { resolveAIConfig, probeZai } from '@/lib/civic/ai/provider.mjs';
 import {
   audioSignatureOk,
+  audioFormatRejectedByPolicy,
+  measuredAudioDurationSeconds,
   transcribeAudio,
   resolveTranscriptionConfig,
   voiceEnabled,
-  wavDurationSeconds,
+  DURATION_POLICY,
   TRANSCRIPTION_LANGUAGES,
   TRANSCRIPTION_VERIFIED_LANGUAGES,
   TRANSCRIPTION_OWNER_ACTION,
@@ -30,10 +32,12 @@ import {
 
 export const runtime = 'nodejs';
 const MAX_BYTES = 1_500_000;
-/** Hard server-side duration bound (the UI enforces 30 s; a small transport
- *  slack allowance exists, but the server never trusts the client alone). */
+/** Hard server-side duration bound. For EVERY accepted container the
+ *  duration is MEASURED from the actual container (RIFF/EBML/mvhd) — the
+ *  client-declared durationMs is only a secondary cross-check, never the
+ *  primary bound. Unmeasurable audio is rejected, not trusted. */
 const MAX_DURATION_MS = 31_000;
-const MAX_WAV_SECONDS = 30.5;
+const MAX_DURATION_SECONDS = 30.5;
 const FAILURE_TTL_MS = 5 * 60 * 1000;
 
 /** Recorded transcription-provider state (per runtime instance; no secrets). */
@@ -82,8 +86,53 @@ export async function POST(request: NextRequest) {
       return transcribeErrorJson(503, 'Voice transcription is not configured on this deployment (transcription provider unavailable on this host). You can still type your question.');
     }
 
-    // 4. Rate limit + budget under the SAME transcription provider identity
+    // 4. Consent is a PRIVACY precondition and is enforced before any
+    //    rate-limit slot or budget is consumed: a non-consented request must
+    //    never be counted (or authorized) for external processing.
+    const form = await request.formData();
+    const consent = String(form.get('consent') || '').toLowerCase();
+    if (consent !== 'true') {
+      return transcribeErrorJson(403, 'Voice transcription requires explicit consent to send audio to an external provider.');
+    }
+
+    // 5. Audio validation — shape, size, MIME ↔ container signature, and the
+    //    server-side DURATION measurement for every accepted container.
+    const file = form.get('audio');
+    if (!file || typeof file === 'string') {
+      return transcribeErrorJson(400, 'An audio recording is required.');
+    }
+    if (file.size > MAX_BYTES) {
+      return transcribeErrorJson(413, 'Recording too large — keep it under 30 seconds.');
+    }
+    const bytes = Buffer.from(await file.arrayBuffer());
+    const mime = (file.type || '').split(';')[0].trim();
+    if (audioFormatRejectedByPolicy(bytes)) {
+      return transcribeErrorJson(400, 'Unsupported recording format. Use WAV, WebM or MP4 (M4A) audio — other formats cannot be duration-verified by the server.');
+    }
+    if (!audioSignatureOk(mime, bytes)) {
+      return transcribeErrorJson(400, 'Unsupported audio format or invalid audio data.');
+    }
+
+    // Duration policy (v2.6.2): the declared duration is bounded AND the
+    // ACTUAL duration is measured from the container (WAV RIFF, WebM EBML
+    // Info, MP4 mvhd). Unmeasurable or over-bound audio is rejected — the
+    // client's claim is never the only protection.
+    const declaredMs = Number(form.get('durationMs'));
+    if (Number.isFinite(declaredMs) && declaredMs > MAX_DURATION_MS) {
+      return transcribeErrorJson(413, 'Recording too long — keep it under 30 seconds.');
+    }
+    const measuredSeconds = measuredAudioDurationSeconds(mime, bytes);
+    if (measuredSeconds == null) {
+      return transcribeErrorJson(400, 'The recording duration could not be verified from the audio container. Please record again.');
+    }
+    if (measuredSeconds > MAX_DURATION_SECONDS) {
+      return transcribeErrorJson(413, 'Recording too long — keep it under 30 seconds.');
+    }
+
+    // 6. Rate limit + budget under the SAME transcription provider identity
     //    (numeric limits stay owner-configurable via the shared AI_* vars).
+    //    A protection-blocked paid provider is labeled honestly (503), a
+    //    genuinely exhausted daily budget is 429.
     const limits = resolveAIConfig().limits;
     const gate = await consumeAIRequest({
       ip,
@@ -98,46 +147,18 @@ export async function POST(request: NextRequest) {
     }
     const budget = await consumeBudget({ kind: 'transcription', limits, provider: transcriptionProvider });
     if (!budget.allowed) {
-      return NextResponse.json({ error: 'Daily transcription budget exhausted.' }, { status: 429, headers: { 'Retry-After': '86400' } });
+      const protection = budget.reason === 'distributed-protection-required';
+      return NextResponse.json(
+        {
+          error: protection
+            ? 'Voice transcription is not activated on this deployment: the distributed spending-protection store is not configured for the external provider. You can still type your question.'
+            : 'Daily transcription budget exhausted.',
+        },
+        { status: protection ? 503 : 429, headers: { 'Retry-After': String(budget.retryAfterSeconds || 86400) } }
+      );
     }
 
-    // 5. The privacy boundary is disclosed in the UI BEFORE recording; the
-    //    endpoint enforces that explicit consent was given — not just a
-    //    client-side button.
-    const form = await request.formData();
-    const consent = String(form.get('consent') || '').toLowerCase();
-    if (consent !== 'true') {
-      return transcribeErrorJson(403, 'Voice transcription requires explicit consent to send audio to an external provider.');
-    }
-
-    const file = form.get('audio');
-    if (!file || typeof file === 'string') {
-      return transcribeErrorJson(400, 'An audio recording is required.');
-    }
-    if (file.size > MAX_BYTES) {
-      return transcribeErrorJson(413, 'Recording too large — keep it under 30 seconds.');
-    }
-    const bytes = Buffer.from(await file.arrayBuffer());
-    const mime = (file.type || '').split(';')[0].trim();
-    if (!audioSignatureOk(mime, bytes)) {
-      return transcribeErrorJson(400, 'Unsupported audio format or invalid audio data.');
-    }
-
-    // 7. Server-side DURATION validation (v2.6.1): the declared recording
-    //    duration is bounded, and WAV containers are measured from the actual
-    //    RIFF header — the client's claims are never the only protection.
-    const declaredMs = Number(form.get('durationMs'));
-    if (Number.isFinite(declaredMs) && declaredMs > MAX_DURATION_MS) {
-      return transcribeErrorJson(413, 'Recording too long — keep it under 30 seconds.');
-    }
-    if (mime === 'audio/wav') {
-      const actualSeconds = wavDurationSeconds(bytes);
-      if (actualSeconds != null && actualSeconds > MAX_WAV_SECONDS) {
-        return transcribeErrorJson(413, 'Recording too long — keep it under 30 seconds.');
-      }
-    }
-
-    // 6. Actual provider invocation under the same identity.
+    // 7. Actual provider invocation under the same identity.
     const started = Date.now();
     const result = await transcribeAudio(bytes, file.name || 'audio.webm', {
       provider: transcriptionProvider,
@@ -183,6 +204,7 @@ export async function GET() {
         reason: 'AI_TRANSCRIPTION_ENABLED is not explicitly true — voice transcription is disabled on this deployment',
         ownerAction: TRANSCRIPTION_OWNER_ACTION,
         maxSeconds: 30,
+        durationPolicy: DURATION_POLICY,
         consentRequired: true,
         note: 'Audio is sent to the transcription provider BEFORE any text redaction — recordings must stay fictional and non-sensitive.',
       },
@@ -239,6 +261,7 @@ export async function GET() {
         verified: TRANSCRIPTION_VERIFIED_LANGUAGES[provider as 'openai' | 'zai'] || [],
       },
       maxSeconds: 30,
+      durationPolicy: DURATION_POLICY,
       consentRequired: true,
       reason,
       ownerAction: state === 'not-configured' ? TRANSCRIPTION_OWNER_ACTION : undefined,

@@ -1,6 +1,6 @@
 {
   "name": "civicproof-ai",
-  "version": "2.6.1",
+  "version": "2.6.2",
   "private": true,
   "engines": {
     "node": "22.x"
@@ -26,7 +26,9 @@
     "test:rls": "python3 -m pytest supabase/tests/test_rls.py -q",
     "test:supabase": "python3 -m pytest supabase/tests/test_rls.py -q",
     "test:voice": "node scripts/eval-voice.mjs",
-    "test:ocr": "python3 scripts/gen-ocr-fixtures.py && node scripts/eval-ocr.mjs"
+    "test:ocr": "node scripts/eval-ocr.mjs",
+    "gen:ocr-fixtures": "python3 scripts/gen-ocr-fixtures.py",
+    "verify:reports": "node scripts/verify-reports.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

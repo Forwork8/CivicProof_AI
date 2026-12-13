@@ -14,7 +14,7 @@
 8. **What prevents unsupported legal claims?** Citation validation against the retrieved context, ungrounded-claim rejection, engine-authority overrides, compound-question decomposition, and adversarial regression (30/30 injection probes rejected in the fresh challenge set).
 9. **What protects citizen information?** Browser-local OCR; sessionStorage minimization; redaction before any provider call (Bengali-digit dates and labeled addresses now covered after the challenge-200 finding); Presidio as optional defense-in-depth; 0/71 observed leakage on the fiction benchmark with the full pipeline. No hosted persistence exists (unconfigured), so no real case data is stored anywhere.
 10. **Independently measured?** Nothing is independently measured. All benchmarks are developer-authored; labels are developer-generated; no external audit, no user study with participants (a complete kit is provided instead), no specialist review. This is stated plainly.
-11. **What remains locally tested only?** Supabase auth + PostgreSQL workflow (48/48 on embedded PostgreSQL 16 with an auth shim), Presidio service (23/23 local), Upstash shared rate limiting (transport-level wire-format tests), live provider smoke (one sandbox invocation).
+11. **What remains locally tested only?** Supabase auth + PostgreSQL workflow (54/54 on embedded PostgreSQL 16 with an auth shim, incl. migration 0004 negative authorization tests), Presidio service (23/23 local), Upstash shared rate limiting (transport-level wire-format tests), live provider smoke (one sandbox invocation).
 12. **How would it scale?** Static-first Vercel deployment; the deterministic engine is O(small); per-instance windows degrade safely without Redis; a hosted deployment needs the Upstash store, Supabase project, and provider budgets itemized in docs/OWNER_ACTIONS.md. No nationwide scalability is claimed from these experiments.
 13. **Who pays?** Hypotheses only (docs/BUSINESS_IMPACT.md): free citizen guidance; institutional licensing; governed service-provider subscriptions. No customers, revenue, or partnerships exist.
 14. **Why would citizens trust it?** Because it shows its receipts: every claim links a clause; limitations stay visible; the product never claims government affiliation; the review workflow ends with a human decision; the source of truth is the public repository, and the footer publishes the exact deploying commit.
@@ -26,7 +26,7 @@
 | --- | --- |
 | Problem & relevance | Strong — real, evidenced citizen pain; focused scope |
 | Innovation | Strong — authority inversion + evidence-first contract |
-| Engineering quality | Strong — 396-case regression, 48-case RLS + activation-gate matrix, real production build gates; Weak: voice, hosted integrations |
+| Engineering quality | Strong — 414-case regression, 54-case RLS + workflow-authority matrix, 121-check browser suite, real production build gates; Weak: voice, hosted integrations |
 | Honesty of claims | Exceptional — capability registry separates implementation/tests/deployment/runtime |
 | Measurability | Good for a prototype; nothing independent |
 | Demo reliability | Good — offline fallback is first-class |

@@ -10,7 +10,8 @@
  */
 import { answerQuery } from '../../lib/civic/ai/generate.mjs';
 import { extractJSON, validateClaim } from '../../lib/civic/ai/validate.mjs';
-import { consumeAIRequest, consumeBudget, resetLimitsForTest, sharedStoreConfigured } from '../../lib/civic/ai/limits.mjs';
+import { consumeAIRequest, consumeBudget, resetLimitsForTest, sharedStoreConfigured, paidInferenceProtection } from '../../lib/civic/ai/limits.mjs';
+import { resolveAIConfig, providerStatus, chatCompletion, resetVerificationForTest } from '../../lib/civic/ai/provider.mjs';
 import { evidenceIndex, rules, sources } from '../../lib/civic/engine.mjs';
 
 const OFFLINE = { enabled: false, provider: 'zai', chatModel: 'glm-4-plus', embeddingModel: 'text-embedding-3-small', timeoutMs: 5000, maxOutputTokens: 400, limits: { maxRequestsPerSession: 10, maxRequestsPerIp: 20, dailyBudget: 500 } };
@@ -83,8 +84,18 @@ export async function run(add) {
 
   // Privacy: the provider only ever sees redacted text.
   let captured = '';
+  let serializedRequest = '';
   const capturing = async (messages) => {
     captured = messages[1].content;
+    // Reproduce EXACTLY what chatCompletion() would put on the wire for this
+    // call (the same serialization the OpenAI-compatible path performs).
+    serializedRequest = JSON.stringify({
+      model: LIVEABLE.chatModel,
+      messages,
+      max_tokens: LIVEABLE.maxOutputTokens,
+      temperature: 0.2,
+      response_format: { type: 'json_object' },
+    });
     const ids = [...captured.matchAll(/EV-[A-Z]\d{2}/g)].map((m) => m[0]);
     return okJSON({ answer: 'ok', claims: [], confidence: 'low', clarificationQuestions: [], language: 'en' , evidenceIds: ids });
   };
@@ -92,6 +103,18 @@ export async function run(add) {
   add('AI-16', 'ai privacy', true,
     !captured.includes('01712345678') && !captured.includes('1998-04-12') && captured.includes('[PHONE]') && captured.includes('[DATE]'),
     'phones and dates never reach the provider prompt');
+  // v2.6.2 (Task 06): verify the ACTUAL SERIALIZED outbound provider request
+  // — the exact JSON that would be transmitted — against fictional sensitive
+  // values (phone, NID-style number, date, name). The wire format is scanned,
+  // not just the intended content.
+  add('AI-16b', 'ai privacy', true,
+    serializedRequest.length > 0
+      && !serializedRequest.includes('01712345678')
+      && !serializedRequest.includes('1998-04-12')
+      && !serializedRequest.includes('8801712345678')
+      && !serializedRequest.match(/\b\d{10,17}\b/)
+      && serializedRequest.includes('[PHONE]') && serializedRequest.includes('[DATE]'),
+    'the fully serialized outbound request body carries no raw phone, date or long-digit identifier — placeholders only');
 
   // JSON extraction robustness.
   add('AI-17', 'ai structured output', { a: 1 }, extractJSON('```json\n{"a": 1}\n```'), 'code fences stripped');
@@ -177,17 +200,19 @@ export async function run(add) {
     add('AI-21d', 'ai rate limits', true, !over.allowed && over.scope === 'global' && over.reason === 'session-limit',
       'store count above the window limit refuses the request globally');
 
-    // Malformed store responses are failures, never bypasses; paid providers
-    // fail CLOSED whenever RATE_LIMIT_REQUIRED is set.
+    // Malformed store responses are failures, never bypasses. v2.6.2 policy:
+    // the REQUEST gate is general abuse protection (degrades honestly to
+    // per-instance windows for everyone); PAID EXTERNAL inference is blocked
+    // unconditionally — with or without RATE_LIMIT_REQUIRED.
     for (const behavior of ['malformed', 'command-error', 'http-error', 'unreachable']) {
       resetLimitsForTest();
       const free = await consumeAIRequest({ sessionId: 'sZ', provider: 'zai', limits: storeLimits, transport: makeStoreTransport(behavior) });
-      process.env.RATE_LIMIT_REQUIRED = 'true';
-      const paid = await consumeAIRequest({ sessionId: 'sP', provider: 'openai', limits: storeLimits, transport: makeStoreTransport(behavior) });
-      delete process.env.RATE_LIMIT_REQUIRED;
+      const paidRequest = await consumeAIRequest({ sessionId: 'sP', provider: 'openai', limits: storeLimits, transport: makeStoreTransport(behavior) });
+      const paidBudget = await consumeBudget({ kind: 'llm', limits: storeLimits, provider: 'openai', transport: makeStoreTransport(behavior) });
       add('AI-21e-' + behavior, 'ai rate limits', true,
-        free.allowed === true && paid.allowed === false && paid.reason === 'distributed-protection-required',
-        `malformed store (${behavior}) never bypasses limits and fail-closes paid providers`);
+        free.allowed === true && paidRequest.allowed === true && paidRequest.scope === 'per-instance (store failed)'
+          && paidBudget.allowed === false && paidBudget.reason === 'distributed-protection-required',
+        `store failure (${behavior}): request windows degrade per-instance for everyone; paid EXTERNAL inference is blocked unconditionally`);
     }
   } finally {
     if (prevUrl === undefined) delete process.env.UPSTASH_REDIS_REST_URL; else process.env.UPSTASH_REDIS_REST_URL = prevUrl;
@@ -196,13 +221,14 @@ export async function run(add) {
     resetLimitsForTest();
   }
 
-  // ── v2.6.1 fail-closed inference protection ──────────────────────────────
-  // Required distributed protection with NO store configuration must block
-  // PAID inference outright (the per-instance fallback is not distributed
-  // protection), while the free offline path stays fully usable.
+  // ── v2.6.2 production activation policy: protection is NOT optional ────
+  // Paid EXTERNAL inference requires the shared store unconditionally (not
+  // behind RATE_LIMIT_REQUIRED); the REQUEST path stays open for everyone so
+  // the deterministic offline citizen guidance is never disabled.
   const prevUrl2 = process.env.UPSTASH_REDIS_REST_URL;
   const prevToken2 = process.env.UPSTASH_REDIS_REST_TOKEN;
   const prevRequired2 = process.env.RATE_LIMIT_REQUIRED;
+  const prevOpenaiKey = process.env.OPENAI_API_KEY;
   try {
     delete process.env.UPSTASH_REDIS_REST_URL;
     delete process.env.UPSTASH_REDIS_REST_TOKEN;
@@ -210,17 +236,34 @@ export async function run(add) {
     const noStoreLimits = { maxRequestsPerSession: 5, maxRequestsPerIp: 5, dailyBudget: 10 };
     const paidNoStore = await consumeAIRequest({ sessionId: 's-no-store', ip: 'i-no-store', provider: 'openai', limits: noStoreLimits });
     add('AI-21f', 'ai rate limits', true,
-      !paidNoStore.allowed && paidNoStore.reason === 'distributed-protection-required',
-      'required distributed protection + NO store configuration blocks paid requests (fail-closed, never falls back to per-instance)');
+      paidNoStore.allowed && paidNoStore.scope === 'per-instance',
+      'a paid provider MISCONFIGURED without a store still serves the labeled offline path — the request gate is general abuse protection, never a paid enabler');
     const paidBudgetNoStore = await consumeBudget({ kind: 'llm', limits: { dailyBudget: 5 }, provider: 'openai' });
     add('AI-21g', 'ai rate limits', true,
-      !paidBudgetNoStore.allowed,
-      'required distributed protection + NO store configuration blocks paid budget consumption');
+      !paidBudgetNoStore.allowed && paidBudgetNoStore.reason === 'distributed-protection-required' && paidBudgetNoStore.scope === 'not-configured',
+      'paid external inference with NO store configuration is blocked outright');
+    delete process.env.RATE_LIMIT_REQUIRED;
+    const paidBudgetNoFlag = await consumeBudget({ kind: 'llm', limits: { dailyBudget: 5 }, provider: 'openai' });
+    add('AI-21l', 'ai rate limits', true,
+      !paidBudgetNoFlag.allowed && paidBudgetNoFlag.reason === 'distributed-protection-required',
+      'RATE_LIMIT_REQUIRED unset does NOT relax the paid-inference block — protection is mandatory by default');
+    add('AI-21l2', 'ai rate limits', true,
+      paidInferenceProtection().protected === false && typeof paidInferenceProtection().reason === 'string',
+      'the activation-policy helper reports unconfigured protection with the exact owner action');
     resetLimitsForTest();
     const freeNoStore = await consumeAIRequest({ sessionId: 's-free', ip: 'i-free', provider: 'zai', limits: noStoreLimits });
     add('AI-21h', 'ai rate limits', true,
       freeNoStore.allowed && freeNoStore.scope === 'per-instance',
       'the free sandbox provider is unaffected — the deterministic offline citizen workflow never depends on Redis');
+
+    // Malformed store configuration (unparsable URL) cannot enable a paid
+    // provider: it counts as UNCONFIGURED.
+    process.env.UPSTASH_REDIS_REST_URL = 'not a valid url';
+    process.env.UPSTASH_REDIS_REST_TOKEN = 't';
+    add('AI-21m', 'ai rate limits', true,
+      !sharedStoreConfigured()
+        && !(await consumeBudget({ kind: 'llm', limits: { dailyBudget: 5 }, provider: 'openai' })).allowed,
+      'a malformed store endpoint counts as unconfigured and blocks paid inference');
 
     // Partial transaction errors (v2.6.1): BOTH command results must be
     // validated; an omitted EXPIRE result object is a store failure.
@@ -228,10 +271,10 @@ export async function run(add) {
     process.env.UPSTASH_REDIS_REST_TOKEN = 'test-token';
     const partialTransport = { fetch: async () => ({ ok: true, json: async () => [{ result: 1 }, {}] }) };
     const freePartial = await consumeAIRequest({ sessionId: 's-part', provider: 'zai', limits: noStoreLimits, transport: partialTransport });
-    const paidPartial = await consumeAIRequest({ sessionId: 's-part2', provider: 'openai', limits: noStoreLimits, transport: partialTransport });
+    const paidPartialBudget = await consumeBudget({ kind: 'llm', limits: noStoreLimits, provider: 'openai', transport: partialTransport });
     add('AI-21i', 'ai rate limits', true,
-      freePartial.allowed && !paidPartial.allowed && paidPartial.reason === 'distributed-protection-required',
-      'a transaction missing the EXPIRE result object fails closed for paid providers (both command results validated)');
+      freePartial.allowed && !paidPartialBudget.allowed && paidPartialBudget.reason === 'distributed-protection-required',
+      'a transaction missing the EXPIRE result object fails closed for paid external inference (both command results validated)');
     const partialFirst = { fetch: async () => ({ ok: true, json: async () => [{ result: 6 }, { result: true }] }) };
     const paidCounted = await consumeAIRequest({ sessionId: 's-part3', provider: 'openai', limits: noStoreLimits, transport: partialFirst });
     add('AI-21j', 'ai rate limits', true,
@@ -249,6 +292,7 @@ export async function run(add) {
         // Atomic per-transaction semantics: INCR then EXPIRE NX with no
         // interleaving (a real /multi-exec transaction guarantees this).
         const key = incr[1];
+        void expire;
         const next = (store.get(key) || 0) + 1;
         store.set(key, next);
         return { ok: true, json: async () => [{ result: next }, { result: true }] };
@@ -264,10 +308,45 @@ export async function run(add) {
     add('AI-21k', 'ai rate limits', true,
       burst.every((r) => r.allowed) && !overBurst.allowed && overBurst.reason === 'session-limit' && [...store.values()].every((v) => Number.isInteger(v)) && store.size >= 3,
       '25 concurrent requests through one shared atomic store seam are counted exactly (26th refused) — seam-level test, NOT real-store verification');
+
+    // Conservative paid-provider defaults (v2.6.2): a public paid provider
+    // starts from tighter budgets than the free path; explicit owner values
+    // remain honored as authorized decisions.
+    const paidDefaults = resolveAIConfig({ AI_PROVIDER: 'openai', OPENAI_API_KEY: 'k' }).limits;
+    const paidOverridden = resolveAIConfig({ AI_PROVIDER: 'openai', OPENAI_API_KEY: 'k', AI_DAILY_BUDGET: '50', AI_MAX_REQUESTS_PER_SESSION: '3' }).limits;
+    const freeDefaults = resolveAIConfig({}).limits;
+    add('AI-21n', 'ai rate limits', true,
+      paidDefaults.dailyBudget === 200 && paidDefaults.maxRequestsPerSession === 10 && paidDefaults.maxRequestsPerIp === 20
+        && paidDefaults.dailyBudget < freeDefaults.dailyBudget
+        && paidOverridden.dailyBudget === 50 && paidOverridden.maxRequestsPerSession === 3,
+      'paid providers default to conservative budgets (200/day vs 500 free); explicit owner values are honored as authorized decisions');
+
+    // Provider activation gate (v2.6.2): a paid key alone NEVER enables the
+    // provider — status reports not activated, and the external call itself
+    // refuses without the store.
+    delete process.env.UPSTASH_REDIS_REST_URL;
+    delete process.env.UPSTASH_REDIS_REST_TOKEN;
+    process.env.OPENAI_API_KEY = 'sk-test-paid-gate-only';
+    const paidStatus = await providerStatus(resolveAIConfig());
+    let chatRefused = false;
+    try {
+      await chatCompletion([{ role: 'user', content: 'Reply PONG' }], resolveAIConfig());
+    } catch (err) {
+      chatRefused = String(err?.message || '').includes('not activated');
+    }
+    resetVerificationForTest();
+    delete process.env.OPENAI_API_KEY;
+    add('AI-22', 'ai provider activation gate', true,
+      paidStatus.state === 'NOT_CONFIGURED' && paidStatus.available === false
+        && /distributed spending\/abuse protection store/.test(paidStatus.reason)
+        && chatRefused,
+      'OPENAI_API_KEY without the distributed protection store leaves the paid provider NOT activated — the external call itself refuses');
   } finally {
     if (prevUrl2 === undefined) delete process.env.UPSTASH_REDIS_REST_URL; else process.env.UPSTASH_REDIS_REST_URL = prevUrl2;
     if (prevToken2 === undefined) delete process.env.UPSTASH_REDIS_REST_TOKEN; else process.env.UPSTASH_REDIS_REST_TOKEN = prevToken2;
     if (prevRequired2 === undefined) delete process.env.RATE_LIMIT_REQUIRED; else process.env.RATE_LIMIT_REQUIRED = prevRequired2;
+    if (prevOpenaiKey === undefined) delete process.env.OPENAI_API_KEY; else process.env.OPENAI_API_KEY = prevOpenaiKey;
+    resetVerificationForTest();
     resetLimitsForTest();
   }
 

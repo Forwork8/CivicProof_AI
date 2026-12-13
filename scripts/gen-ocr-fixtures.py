@@ -17,6 +17,19 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "tests" / "fixtures" / "ocr-images"
+# v2.6.2 FINDING (Prompt 09): regenerated fixtures depend on the exact font
+# BUILD available locally — a different Noto Sans Bengali build produces
+# different rasterizations and therefore a DIFFERENT benchmark (measured:
+# name 19/20 → 9/20 with a substituted build). The committed fixtures are
+# therefore FROZEN BENCHMARK INPUTS (like the challenge-200 set); `npm run
+# test:ocr` evaluates the frozen set only, and regeneration is an explicit
+# maintenance action (`npm run gen:ocr-fixtures`) that creates a new baseline
+# which must be committed together with its re-measured report.
+# Bengali font: Noto Sans Bengali Regular (hinted TTF) — fetch once with, e.g.
+#   curl -sL -o /tmp/NotoSansBengali.ttf \
+#     https://github.com/notofonts/notofonts.github.io/raw/main/fonts/NotoSansBengali/hinted/ttf/NotoSansBengali-Regular.ttf
+# Generation is DETERMINISTIC for a given font file (v2.6.2 verified: two
+# consecutive runs produce byte-identical fixtures).
 BENGALI = "/tmp/NotoSansBengali.ttf"
 ENGLISH = "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"
 

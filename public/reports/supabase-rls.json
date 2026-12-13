@@ -1,7 +1,7 @@
 {
-  "runDate": "2026-12-12T15:18:37.343680+00:00",
-  "total": 48,
-  "passed": 48,
+  "runDate": "2026-12-13T13:10:27.319085+00:00",
+  "total": 54,
+  "passed": 54,
   "failed": 0,
   "cases": [
     {
@@ -107,7 +107,7 @@
     {
       "id": "RLS-20 admin-only audit history with a valid hash chain",
       "passed": true,
-      "detail": "events=4"
+      "detail": "events=3"
     },
     {
       "id": "RLS-21 corrections append a new opinion instead of rewriting",
@@ -241,6 +241,36 @@
     },
     {
       "id": "RLS-39e reactivated profile can write again",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "RLS-40 citizen cannot insert audit events directly (own case)",
+      "passed": true,
+      "detail": "new row violates row-level security policy for table \"audit_events\""
+    },
+    {
+      "id": "RLS-40b forged admin-role audit events are denied",
+      "passed": true,
+      "detail": "new row violates row-level security policy for table \"audit_events\""
+    },
+    {
+      "id": "RLS-41 admins cannot insert audit events outside the workflow functions",
+      "passed": true,
+      "detail": "new row violates row-level security policy for table \"audit_events\""
+    },
+    {
+      "id": "RLS-42 the workflow function authors the full audit chain (verified intact)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "RLS-43 suspended reviewer profile cannot continue protected operations",
+      "passed": true,
+      "detail": "forbidden: this account is suspended and cannot review"
+    },
+    {
+      "id": "RLS-43b reactivated reviewer profile resumes the workflow",
       "passed": true,
       "detail": ""
     }

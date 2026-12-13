@@ -22,6 +22,7 @@ import pgserver
 MIGRATION = pathlib.Path(__file__).resolve().parents[1] / "migrations" / "0001_human_review.sql"
 MIGRATION_0002 = pathlib.Path(__file__).resolve().parents[1] / "migrations" / "0002_security_closure.sql"
 MIGRATION_0003 = pathlib.Path(__file__).resolve().parents[1] / "migrations" / "0003_activation_gate.sql"
+MIGRATION_0004 = pathlib.Path(__file__).resolve().parents[1] / "migrations" / "0004_workflow_authority.sql"
 
 AUTH_SHIM = """
 create schema if not exists auth;
@@ -68,6 +69,11 @@ class Harness:
         # Activation-gate corrective migration (v2.6.1): active reviewer-role
         # checks and suspended-profile write gating.
         self.admin.execute(MIGRATION_0003.read_text())
+        # Workflow-authority corrective migration (v2.6.2): no direct audit
+        # INSERT for any RLS role; suspended reviewer profiles blocked.
+        # Applying 0001→0004 sequentially IS the upgrade path from any
+        # earlier release.
+        self.admin.execute(MIGRATION_0004.read_text())
 
     def _role_exists(self):
         return self.admin.execute(
@@ -165,12 +171,11 @@ def test_permission_matrix():
         "insert into public.consent_events (case_id, owner_id) values (%s, %s)",
         (case_id, alice),
     )
-    a.execute(
-        "insert into public.audit_events (case_id, event_type, actor_id, actor_role)"
-        " values (%s, 'CASE_SUBMITTED', %s, 'citizen')",
-        (case_id, alice),
-    )
     a.commit()
+    # NOTE (v2.6.2, migration 0004): the setup no longer inserts a
+    # CASE_SUBMITTED audit event directly — direct audit INSERT is denied for
+    # every RLS role; authoritative history is authored ONLY by the
+    # transactional workflow functions (see RLS-40..RLS-42 below).
 
     # 2 — citizen A cannot read citizen B's case.
     b = h.session(bob)
@@ -536,6 +541,99 @@ def test_permission_matrix():
         (bob,),
     )
     record("RLS-39e reactivated profile can write again", ok, err or "")
+
+    # ── v2.6.2 workflow-authority closure (migration 0004) ────────────────
+    # 40 — a citizen can no longer insert audit events DIRECTLY, not even for
+    # their own case: authoritative history is authored only by the
+    # validated workflow functions.
+    d, err = denied(
+        a,
+        "insert into public.audit_events (case_id, event_type, actor_id, actor_role)"
+        " values (%s, 'CASE_SUBMITTED', %s, 'citizen')",
+        (case_id, alice),
+    )
+    record("RLS-40 citizen cannot insert audit events directly (own case)", d, err or "")
+
+    # 40b — forging an admin-role history event is denied with the same
+    # blanket rule.
+    d, err = denied(
+        a,
+        "insert into public.audit_events (case_id, event_type, actor_id, actor_role)"
+        " values (%s, 'CASE_CLOSED', %s, 'admin')",
+        (case_id, alice),
+    )
+    record("RLS-40b forged admin-role audit events are denied", d, err or "")
+
+    # 41 — admins cannot write history by hand either; the functions are the
+    # only authoring path for every RLS role.
+    d, err = denied(
+        ad,
+        "insert into public.audit_events (case_id, event_type, actor_id, actor_role)"
+        " values (%s, 'CASE_CLOSED', %s, 'admin')",
+        (case_id, admin),
+    )
+    record("RLS-41 admins cannot insert audit events outside the workflow functions", d, err or "")
+
+    # 42 — the transactional workflow still authors the full authoritative
+    # chain and it verifies intact (positive control after the lockdown; a
+    # FRESH submission — RLS-30 deliberately tampered the tx-ok-1 chain).
+    ok, err, cur = try_run(
+        a,
+        "select public.submit_case('passport_reissue', 'DOCUMENT_DISCREPANCY',"
+        " '[{\"type\": \"NAME_COMPARISON\", \"status\": \"DISCREPANCY\", \"confirmed\": true, \"summary\": \"chain authoring control\"}]'::jsonb,"
+        " '[]'::jsonb, 'v1', 'tx-authority-1')",
+    )
+    submitted = bool(ok and cur and cur.fetchone()[0])
+    authority_case = None
+    if submitted:
+        row = h.admin.execute(
+            "select id from public.cases where idempotency_key = 'tx-authority-1'"
+        ).fetchone()
+        authority_case = row[0] if row else None
+    ok2, err2, cur2 = try_run(ad, "select public.verify_audit_chain(%s)", (authority_case,))
+    chain = bool(ok2 and cur2 and cur2.fetchone()[0] == 0)
+    ok3, err3, cur3 = try_run(
+        ad,
+        "select count(*) from public.audit_events where case_id = %s"
+        " and event_type in ('CASE_SUBMITTED', 'CONSENT_RECORDED', 'FINDING_CREATED')",
+        (authority_case,),
+    )
+    authored = bool(ok3 and cur3 and cur3.fetchone()[0] == 3)
+    record(
+        "RLS-42 the workflow function authors the full audit chain (verified intact)",
+        submitted and chain and authored,
+        (err or "") + (err2 or "") + (err3 or ""),
+    )
+
+    # 43 — a reviewer with an ACTIVE role but a SUSPENDED profile cannot
+    # continue protected operations (functions and visibility both gated).
+    reviewer5 = h.user("reviewer5@demo.example", roles=("reviewer",))
+    a.execute(
+        "insert into public.cases (owner_id, service, idempotency_key) values (%s, 'passport_reissue', 'idem-6') returning id",
+        (alice,),
+    )
+    case6 = a.execute("select id from public.cases where idempotency_key = 'idem-6'").fetchone()[0]
+    a.execute(
+        "insert into public.review_requests (case_id, review_reason) values (%s, 'MISSING_CONFIRMATION')",
+        (case6,),
+    )
+    a.commit()
+    ad.execute("select public.assign_reviewer(%s, %s, 'normal')", (case6, reviewer5))
+    ad.commit()
+    h.admin.execute("update public.profiles set active = false where user_id = %s", (reviewer5,))
+    r8 = h.session(reviewer5)
+    d, err = denied(r8, "select public.start_review(%s)", (case6,))
+    d2, _ = denied(
+        r8,
+        "select public.record_opinion(%s, 'PREPARATION_GUIDANCE_REVIEWED', 'late', '[]'::jsonb)",
+        (case6,),
+    )
+    d3, _ = denied(r8, "select 1 from public.review_opinions where case_id = %s", (case6,))
+    record("RLS-43 suspended reviewer profile cannot continue protected operations", d and d2 and d3, err or "")
+    h.admin.execute("update public.profiles set active = true where user_id = %s", (reviewer5,))
+    r9 = h.session(reviewer5)
+    ok, err, _ = try_run(r9, "select public.start_review(%s)", (case6,))
+    record("RLS-43b reactivated reviewer profile resumes the workflow", ok, err or "")
 
     # Persist the machine-readable report.
     RESULTS["runDate"] = None
