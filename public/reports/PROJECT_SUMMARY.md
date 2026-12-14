@@ -20,16 +20,18 @@ Two synthetic documents — NID "Amina Rahman", passport "Amina Rahaman", DOB co
 - **Deterministic core (authoritative):** three-valued comparison (explicit UNKNOWN, never silently false), conditional requirement rules, BM25 + hashed-lexical-vector + RRF hybrid retrieval over a versioned registry of 12 official sources and 28 clause-level evidence chunks, editable letter templates.
 - **AI layers (gated):** browser-local Tesseract OCR (Bengali/English); a server-side LLM generation path where the model NEVER authors the visible answer — validated claims + verbatim evidence only, engine abstentions override model confidence; optional voice input behind an explicit `AI_TRANSCRIPTION_ENABLED=true` opt-in with server-enforced consent, strict audio validation and server-measured duration for every accepted container (WAV/RIFF, WebM/EBML, MP4/mvhd; unverifiable audio is rejected).
 - **Fail-closed security:** paid external inference requires the distributed rate-limit store unconditionally (v2.6.2 activation policy — unconfigured, malformed, unreachable or partial stores block it; conservative paid budgets by default); the deterministic offline workflow never depends on any external service.
+- **Read-only MCP integration surface:** a local stdio server exposes exactly three tools — evidence search (the assistant's own retrieval, same PII redaction), source provenance, and generated-report summaries. There is no write, mutate or delete tool; arguments are schema-validated and bounded, and every negative case is tested.
 
 ## 5. Measured evaluation results (and limitations)
 
 | Evidence | Result | Honest limitation |
 |---|---|---|
-| Offline regression | 414/414 | Developer-authored expectations |
-| Behavioral browser suite | 121 checks, all viewports, both languages | Local build |
+| Offline regression | 429/429 | Developer-authored expectations |
+| Behavioral browser suite | 130 checks, all viewports, both languages | Local build |
 | Database permissions (RLS + workflow authority) | 54/54 on real PostgreSQL 16 | Hosted Supabase not configured |
+| MCP server acceptance (read-only, exactly 3 tools) | 37/37 with a real stdio client | Local service, not a hosted endpoint |
 | Retrieval (held-out) | Hit@5 19/20 · MRR 0.950 | 20-query benchmark; no neural embeddings |
-| OCR (frozen synthetic fixtures) | name 19/20 · DOB 18/20 | classification 12/20; rotation degrades |
+| OCR (frozen synthetic fixtures) | name 19/20 · DOB 18/20 · type 16/20 | 4 cropped-heading variants honestly UNKNOWN; rotation degrades |
 | Privacy benchmark | 0/71 observed leaks with all layers (incl. local Presidio service) | fictional formats only |
 | Voice (provider-aware run) | English WER 3.1% | Bengali 159.8% / Banglish 100% — English-only, production voice disabled |
 | LLM | sandbox live smoke (glm-4-plus) | host-local sandbox only; production runs the labeled offline path |

@@ -1,5 +1,7 @@
 # CivicProof AI — Release 09 Report (v2.6.2 — Release Integrity, Safe Production AI Activation, Submission Readiness)
 
+> **Historical release report for v2.6.2 (2026-12-13).** The current release is **v2.7.0** (2026-12-14, the independent final-acceptance fixes across all 12 gates) — read [docs/FINAL_PATCH_REPORT.md](FINAL_PATCH_REPORT.md) for the current state, final evidence and terminal deployment verification.
+
 **Date:** 2026-12-13 · **Branch:** main · **Base revision:** `2a7cad3` (v2.6.1) · Full detail: docs/FINAL_PATCH_REPORT.md. Prior reports are preserved below as release history.
 
 ## v2.6.2 — what changed (targeted closure, no redesign)
