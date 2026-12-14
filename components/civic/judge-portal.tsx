@@ -924,7 +924,7 @@ export function ArchitecturePortal() {
               <td>
                 <Badge tone="amber">Implemented · local verification only</Badge>
               </td>
-              <td>Verified against real PostgreSQL 16 (38/38 RLS matrix) with an auth shim; hosted Supabase is not configured</td>
+              <td>Verified against real PostgreSQL 16 (54/54 RLS + workflow-authority matrix, migrations 0001-0004) with an auth shim; hosted Supabase is not configured</td>
             </tr>
           </tbody>
         </table>
@@ -1045,7 +1045,7 @@ export function SecurityPortal() {
   ];
   const limits: string[] = [
     'A SYNTHETIC marker is not a sensitive-data classifier: a real document could contain the word. This prototype must not be used for real citizen identity processing.',
-    'Hosted authentication is not configured: the Supabase-authenticated review workflow is implemented and verified against real PostgreSQL 16 (38/38 RLS matrix) but runs nowhere in production — those pages show an honest disabled state, not a fake login.',
+    'Hosted authentication is not configured: the Supabase-authenticated review workflow is implemented and verified against real PostgreSQL 16 (54/54 RLS + workflow-authority matrix) but runs nowhere in production — those pages show an honest disabled state, not a fake login.',
     'The distributed rate limiter is implemented against the documented Upstash REST pipeline and validated through transport-level tests, but no real Upstash credentials exist: production windows are per-instance only until a store is configured.',
     'OCR libraries and language models download from public CDNs; subresource integrity and a strict CSP are future work.',
     'Browser storage is accessible to the browser itself (extensions, shared devices, physical access). Session restore can preserve sessionStorage; explicit deletion is provided.',
