@@ -1320,11 +1320,18 @@ export default function CivicApp() {
                       {t('Start document check', 'কাগজপত্র যাচাই করুন')}
                       <ArrowRight size={16} />
                     </button>
-                    <button className="text-button" onClick={launchDemo}>
+                    <button className="button secondary" data-testid="launch-guided-demo" onClick={launchDemo}>
+                      <Sparkles size={17} />
                       {t('Launch guided demo', 'গাইডেড ডেমো শুরু করুন')}
                       <ArrowUpRight size={16} />
                     </button>
                   </div>
+                  <p className="microcopy">
+                    {t(
+                      'One click, no login needed: the guided demo loads Amina Rahman\u2019s synthetic NID and passport, runs real OCR in your browser, shows the one-letter name discrepancy, retrieves the official evidence and drafts a clarification.',
+                      'এক ক্লিকে, লগইন ছাড়াই: গাইডেড ডেমো Amina Rahman-এর কাল্পনিক NID ও পাসপোর্ট লোড করে, ব্রাউজারেই আসল OCR চালায়, নামের এক-অক্ষরের অমিল দেখায়, সরকারি প্রমাণ খুঁজে আনে এবং একটি স্পষ্টীকরণ-খসড়া তৈরি করে।'
+                    )}
+                  </p>
                   <div className="hero-foot">
                     <LockKeyhole size={13} />
                     {t(
@@ -1478,7 +1485,7 @@ export default function CivicApp() {
                         <GitBranch size={25} />
                       </span>
                       <h4>{t('Your story starts here', 'আপনার রেকর্ড শুরু হোক')}</h4>
-                      <p>{t('Record your first step to build an evidence trail.', 'প্রথম ঘটনা যোগ করে প্রমাণপঞ্জি তৈরি করুন।')}</p>
+                      <p>{t('Record your first step to build an evidence trail — or launch the guided demo to see a complete example first.', 'প্রথম ঘটনা যোগ করে প্রমাণপঞ্জি তৈরি করুন — অথবা প্রথমে গাইডেড ডেমো দেখে নিন।')}</p>
                       <button
                         className="button secondary small"
                         onClick={() => {
