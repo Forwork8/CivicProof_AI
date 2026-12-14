@@ -34,7 +34,7 @@ Two synthetic documents — NID "Amina Rahman", passport "Amina Rahaman", DOB co
 | OCR (frozen synthetic fixtures) | name 19/20 · DOB 18/20 · type 16/20 | 4 cropped-heading variants honestly UNKNOWN; rotation degrades |
 | Privacy benchmark | 0/71 observed leaks with all layers (incl. local Presidio service) | fictional formats only |
 | Voice (provider-aware run) | English WER 3.1% | Bengali 159.8% / Banglish 100% — English-only, production voice disabled |
-| LLM | sandbox live smoke (glm-4-plus) | host-local sandbox only; production runs the labeled offline path |
+| LLM | strict live verification 8/8 + frozen evaluation 10/10 (glm-4-plus, validated claims; live-ai-evaluation.json) | development sandbox only; production runs the labeled offline path |
 
 All artifacts are generated (`public/reports/*.json`), each carries a reproducible SHA-256 source fingerprint (`scripts/verify-reports.mjs`), and registry evidence numbers are drift-guarded by the SYNC-01..03 checks — no number above is hand-entered.
 
