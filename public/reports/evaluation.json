@@ -1,17 +1,17 @@
 {
-  "runDate": "2026-12-13T13:06:46.629Z",
-  "gitCommit": "2a7cad3",
-  "gitDirty": true,
+  "runDate": "2026-12-14T04:42:18.271Z",
+  "gitCommit": "ccf5a50",
+  "gitDirty": false,
   "generatedBy": "node tests/evaluate.mjs",
   "sourceFingerprint": {
     "algorithm": "sha256",
-    "files": 60,
-    "digest": "8f2974e5a8363ea153e4d99ac3b74b3a5f83e85f5af38748664904360bb70bec",
+    "files": 61,
+    "digest": "65a671f48f5f2c6792a83f32757d79cdac6993daa4a6e746e239287f4d21765f",
     "scope": "engine",
     "note": "SHA-256 over sorted (path, bytes) of the evaluated lib/ and tests/ sources plus frozen fixture inputs; recompute with scripts/verify-reports.mjs. Proves a committed report matches the evaluated source even when gitCommit names the pre-release head."
   },
-  "total": 414,
-  "passed": 414,
+  "total": 429,
+  "passed": 429,
   "failed": 0,
   "metrics": {
     "mismatchPrecision": 1,
@@ -59,7 +59,7 @@
     }
   },
   "timing": {
-    "suiteMilliseconds": 297.947,
+    "suiteMilliseconds": 293.615,
     "note": "Single local Node run; not production or OCR latency."
   },
   "unmeasured": [
@@ -2470,9 +2470,25 @@
     {
       "id": "DOC-CLS-04",
       "group": "classification",
-      "expected": "OTHER",
-      "actual": "OTHER",
-      "source": "generic labeled document → other",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "source": "generic labeled document → uncertain (never \"another document type\")",
+      "passed": true
+    },
+    {
+      "id": "DOC-CLS-04b",
+      "group": "classification",
+      "expected": true,
+      "actual": true,
+      "source": "text without identifying evidence gets a clear uncertainty note",
+      "passed": true
+    },
+    {
+      "id": "DOC-CLS-04c",
+      "group": "classification",
+      "expected": true,
+      "actual": true,
+      "source": "uncertain text never raises the mismatch warning",
       "passed": true
     },
     {
@@ -2497,6 +2513,62 @@
       "expected": true,
       "actual": true,
       "source": "classification never claims authenticity or fraud detection",
+      "passed": true
+    },
+    {
+      "id": "DOC-CLS-08",
+      "group": "classification",
+      "expected": "NID",
+      "actual": "NID",
+      "source": "shipped NID sample (real OCR text) → NID, no false warning",
+      "passed": true
+    },
+    {
+      "id": "DOC-CLS-08b",
+      "group": "classification",
+      "expected": true,
+      "actual": true,
+      "source": "shipped NID sample raises no type warning",
+      "passed": true
+    },
+    {
+      "id": "DOC-CLS-09",
+      "group": "classification",
+      "expected": "PASSPORT",
+      "actual": "PASSPORT",
+      "source": "shipped passport sample (real OCR text) → PASSPORT",
+      "passed": true
+    },
+    {
+      "id": "DOC-CLS-10",
+      "group": "classification",
+      "expected": "NID",
+      "actual": "NID",
+      "source": "self-declared type line is identifying evidence",
+      "passed": true
+    },
+    {
+      "id": "DOC-CLS-11",
+      "group": "classification",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "source": "genuinely conflicting NID+passport evidence → unknown, never a guess",
+      "passed": true
+    },
+    {
+      "id": "DOC-CLS-11b",
+      "group": "classification",
+      "expected": true,
+      "actual": true,
+      "source": "conflicting evidence carries an explicit conflict note",
+      "passed": true
+    },
+    {
+      "id": "DOC-CLS-12",
+      "group": "classification",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "source": "weak single-signal evidence → uncertain, below the reporting bar",
       "passed": true
     },
     {
@@ -2688,7 +2760,7 @@
       "group": "extraction provenance",
       "expected": true,
       "actual": true,
-      "source": "five provenance methods defined",
+      "source": "six provenance methods defined (imported text added v2.7.0)",
       "passed": true
     },
     {
@@ -2705,6 +2777,54 @@
       "expected": true,
       "actual": true,
       "source": "direct PDF text is never labeled as live image OCR",
+      "passed": true
+    },
+    {
+      "id": "DOC-LIFE-04",
+      "group": "extraction provenance",
+      "expected": "Imported text file",
+      "actual": "Imported text file",
+      "source": "imported TXT files get their own honest provenance label",
+      "passed": true
+    },
+    {
+      "id": "DOC-LIFE-05",
+      "group": "extraction provenance",
+      "expected": true,
+      "actual": true,
+      "source": "imported text is never labeled as manual entry",
+      "passed": true
+    },
+    {
+      "id": "DOC-LIFE-06",
+      "group": "extraction provenance",
+      "expected": "ইমপোর্ট করা টেক্সট ফাইল",
+      "actual": "ইমপোর্ট করা টেক্সট ফাইল",
+      "source": "Bengali label for imported text files",
+      "passed": true
+    },
+    {
+      "id": "DOC-LIFE-07",
+      "group": "extraction provenance",
+      "expected": true,
+      "actual": true,
+      "source": "imported text never masquerades as OCR or PDF extraction",
+      "passed": true
+    },
+    {
+      "id": "DOC-LIFE-08",
+      "group": "extraction provenance",
+      "expected": "Amina Rahman",
+      "actual": "Amina Rahman",
+      "source": "shipped NID TXT extracts the fictional name via IMPORTED_TEXT",
+      "passed": true
+    },
+    {
+      "id": "DOC-LIFE-09",
+      "group": "extraction provenance",
+      "expected": "IMPORTED_TEXT",
+      "actual": "IMPORTED_TEXT",
+      "source": "the extraction schema accepts and records IMPORTED_TEXT",
       "passed": true
     },
     {
@@ -3368,7 +3488,7 @@
       "group": "evidence sync",
       "expected": true,
       "actual": true,
-      "source": "registry engine count 414/414 vs actual 414/414 offline cases — registry and generated evaluation must agree",
+      "source": "registry engine count 429/429 vs actual 429/429 offline cases — registry and generated evaluation must agree",
       "passed": true
     },
     {
@@ -3384,7 +3504,7 @@
       "group": "evidence sync",
       "expected": true,
       "actual": true,
-      "source": "registry OCR evidence (name/dob/type) vs ocr-evaluation.json name 19/20 · dob 18/20 · type 12/20 · 296ms",
+      "source": "registry OCR evidence (name/dob/type) vs ocr-evaluation.json name 19/20 · dob 18/20 · type 16/20 · 286ms",
       "passed": true
     }
   ]
