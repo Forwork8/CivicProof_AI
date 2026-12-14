@@ -1,8 +1,8 @@
 {
  "engine": "real stdio MCP server (mcp/server.mjs) driven by a real client — no mocks",
- "runDate": "2026-12-14T04:43:13.221Z",
- "gitCommit": "eb7522f",
- "gitDirty": false,
+ "runDate": "2026-12-14T17:32:56.518Z",
+ "gitCommit": "875e790",
+ "gitDirty": true,
  "protocol": "JSON-RPC 2.0 / MCP over stdio",
  "toolCount": 3,
  "tools": [
@@ -148,7 +148,7 @@
    "group": "gate8-execute",
    "expected": true,
    "actual": true,
-   "source": "get_report carries the generation commit provenance (\"ccf5a50\"; tree HEAD \"eb7522f\")",
+   "source": "get_report carries the generation commit provenance (\"875e790\"; tree HEAD \"875e790\")",
    "passed": true
   },
   {

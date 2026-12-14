@@ -1,6 +1,6 @@
 {
   "summary": {
-    "runDate": "2026-12-14T04:19:31.513Z",
+    "runDate": "2026-12-14T17:32:56.069Z",
     "engine": "tesseract.js (pinned dependency) eng+ben — real image OCR execution",
     "fonts": "Noto Sans Bengali (OFL) + Liberation Sans",
     "honestNote": "Synthesized clean-print fictional fixtures, not photographs of real documents. Field accuracy uses the application’s own multilingual structured extraction. Results on this set are NOT a claim about real-document OCR accuracy.",
@@ -12,7 +12,7 @@
       "dobCer": 0.02,
       "typeCorrect": 16,
       "failures": 0,
-      "avgLatencyMs": 286
+      "avgLatencyMs": 289
     },
     "dev": {
       "images": 10,
@@ -22,7 +22,7 @@
       "dobCer": 0.01,
       "typeCorrect": 8,
       "failures": 0,
-      "avgLatencyMs": 285
+      "avgLatencyMs": 291
     },
     "test": {
       "images": 10,
@@ -32,7 +32,7 @@
       "dobCer": 0.03,
       "typeCorrect": 8,
       "failures": 0,
-      "avgLatencyMs": 287
+      "avgLatencyMs": 288
     },
     "byVariant": {
       "clean": {
@@ -43,7 +43,7 @@
         "dobCer": 0,
         "typeCorrect": 4,
         "failures": 0,
-        "avgLatencyMs": 291
+        "avgLatencyMs": 300
       },
       "rotated": {
         "images": 4,
@@ -53,7 +53,7 @@
         "dobCer": 0.1,
         "typeCorrect": 4,
         "failures": 0,
-        "avgLatencyMs": 220
+        "avgLatencyMs": 223
       },
       "low-contrast": {
         "images": 4,
@@ -63,7 +63,7 @@
         "dobCer": 0,
         "typeCorrect": 4,
         "failures": 0,
-        "avgLatencyMs": 263
+        "avgLatencyMs": 264
       },
       "noise": {
         "images": 4,
@@ -73,7 +73,7 @@
         "dobCer": 0,
         "typeCorrect": 4,
         "failures": 0,
-        "avgLatencyMs": 262
+        "avgLatencyMs": 264
       },
       "crop": {
         "images": 4,
@@ -83,7 +83,7 @@
         "dobCer": 0,
         "typeCorrect": 0,
         "failures": 0,
-        "avgLatencyMs": 395
+        "avgLatencyMs": 397
       }
     }
   },
@@ -93,7 +93,7 @@
       "template": 0,
       "variant": "clean",
       "split": "dev",
-      "latencyMs": 396,
+      "latencyMs": 411,
       "ocrConfidence": 92,
       "error": null,
       "textSample": "জাতীয় পরিচয়পত্র (SYNTHETIC)  SYNTHETIC DEMONSTRATION DOCUMENT — FICTI( নাম: জাহিদ হোসেন  জন্ম তারিখ: 1995-04-12 ",
@@ -120,7 +120,7 @@
       "template": 0,
       "variant": "rotated",
       "split": "dev",
-      "latencyMs": 252,
+      "latencyMs": 263,
       "ocrConfidence": 87,
       "error": null,
       "textSample": "জাতীয় পরিচয়পত্র (SYNTHETIC)  SYNTHETIC DEMONSTRATION DOCUMENT — FICTI¢ নাম: আমিনা রহমান জন্ম তারিখ: 1 998-04-17 ",
@@ -147,7 +147,7 @@
       "template": 0,
       "variant": "low-contrast",
       "split": "dev",
-      "latencyMs": 288,
+      "latencyMs": 303,
       "ocrConfidence": 91,
       "error": null,
       "textSample": "জাতীয় পরিচয়পত্র (SYNTHETIC)  SYNTHETIC DEMONSTRATION DOCUMENT — চানো।' নাম: জাহিদ হোসেন  জন্ম তারিখ: 1990-11-26 ",
@@ -174,7 +174,7 @@
       "template": 0,
       "variant": "noise",
       "split": "dev",
-      "latencyMs": 286,
+      "latencyMs": 292,
       "ocrConfidence": 92,
       "error": null,
       "textSample": "জাতীয় পরিচয়পত্র (SYNTHETIC)  SYNTHETIC DEMONSTRATION DOCUMENT — FICTI( নাম: রফিকুল ইসলাম  জন্ম তারিখ: 2001-01-17 ",
@@ -201,7 +201,7 @@
       "template": 0,
       "variant": "crop",
       "split": "dev",
-      "latencyMs": 339,
+      "latencyMs": 338,
       "ocrConfidence": 68,
       "error": null,
       "textSample": "WHVIN TIINLUNYIA (oTIN TACTIC)  SYNTHETIC DEMONSTRATION DOCUMENT — FI নাম: জাহিদ হোসেন  জন্ম তারিখ: 1988-07-12 ",
@@ -228,7 +228,7 @@
       "template": 1,
       "variant": "clean",
       "split": "dev",
-      "latencyMs": 231,
+      "latencyMs": 228,
       "ocrConfidence": 93,
       "error": null,
       "textSample": "NATIONAL IDENTITY CARD (SYNTHETIC) SYNTHETIC DEMONSTRATION DOCUMENT — FICTI( Name: Amina Rahman  Date of Birth: 1992-07-",
@@ -255,7 +255,7 @@
       "template": 1,
       "variant": "rotated",
       "split": "dev",
-      "latencyMs": 197,
+      "latencyMs": 194,
       "ocrConfidence": 73,
       "error": null,
       "textSample": "NATIONAL IDENTITY CARD (SYNTHETIC) SYNTHETIC DEMONSTRATION Document _ FICT] Name: Rafiqu| Islam Date of Birth: 1998-04-1",
@@ -309,7 +309,7 @@
       "template": 1,
       "variant": "noise",
       "split": "dev",
-      "latencyMs": 229,
+      "latencyMs": 232,
       "ocrConfidence": 93,
       "error": null,
       "textSample": "NATIONAL IDENTITY CARD (SYNTHETIC) SYNTHETIC DEMONSTRATION DOCUMENT — FICTI( Name: Zahid Hossain  Date of Birth: 1995-03",
@@ -336,7 +336,7 @@
       "template": 1,
       "variant": "crop",
       "split": "dev",
-      "latencyMs": 410,
+      "latencyMs": 422,
       "ocrConfidence": 65,
       "error": null,
       "textSample": "INATIVINAL লতা LARD (OO TINTTHIL TIL) SYNTHETIC DEMONSTRATION DOCUMENT — FI Name: Rafiqul Islam  Date of Birth: 1988-09-",
@@ -363,7 +363,7 @@
       "template": 2,
       "variant": "clean",
       "split": "test",
-      "latencyMs": 302,
+      "latencyMs": 325,
       "ocrConfidence": 93,
       "error": null,
       "textSample": "জাতীয় পরিচয়পত্র (SYNTHETIC)  SYNTHETIC DEMONSTRATION DOCUMENT — FICTI( নাম: আমিনা রহমান  Date of Birth: 2001-07-08 ",
@@ -390,7 +390,7 @@
       "template": 2,
       "variant": "rotated",
       "split": "test",
-      "latencyMs": 236,
+      "latencyMs": 240,
       "ocrConfidence": 89,
       "error": null,
       "textSample": "জাতীয় পরিচয়পত্র (SYNTHETIC)  SYNTHETIC DEMONSTRATION DOCUMENT — FICTI¢ নাম: আমিনা রহমান Date of Birth: 1990-11-17 ",
@@ -417,7 +417,7 @@
       "template": 2,
       "variant": "low-contrast",
       "split": "test",
-      "latencyMs": 301,
+      "latencyMs": 290,
       "ocrConfidence": 93,
       "error": null,
       "textSample": "জাতীয় পরিচয়পত্র (SYNTHETIC)  SYNTHETIC DEMONSTRATION DOCUMENT — FICTI( নাম: জাহিদ হোসেন  Date of Birth: 1992-11-26 ",
@@ -444,7 +444,7 @@
       "template": 2,
       "variant": "noise",
       "split": "test",
-      "latencyMs": 292,
+      "latencyMs": 291,
       "ocrConfidence": 90,
       "error": null,
       "textSample": "জাতীয় পরিচয়পত্র (SYNTHETIC)  SYNTHETIC DEMONSTRATION DOCUMENT _চ11 নাম: জাহিদ হোসেন  Date of Birth: 1998-11-17 ",
@@ -498,7 +498,7 @@
       "template": 3,
       "variant": "clean",
       "split": "test",
-      "latencyMs": 236,
+      "latencyMs": 235,
       "ocrConfidence": 93,
       "error": null,
       "textSample": "REPUBLIC OF BANGLADESH — PASSPORT (SYNTHE SYNTHETIC DEMONSTRATION DOCUMENT — FICTI( Name: Karim Uddin  Date of Birth: 19",
@@ -525,7 +525,7 @@
       "template": 3,
       "variant": "rotated",
       "split": "test",
-      "latencyMs": 193,
+      "latencyMs": 195,
       "ocrConfidence": 77,
       "error": null,
       "textSample": "REPUBLIC OF BANGLADESH — PASSPORT (SYNTH SYNTHETIC DEMONSTRATION Document _ FICT] Name: Amina Rahman  Date of Birth: 199",
@@ -552,7 +552,7 @@
       "template": 3,
       "variant": "low-contrast",
       "split": "test",
-      "latencyMs": 237,
+      "latencyMs": 236,
       "ocrConfidence": 92,
       "error": null,
       "textSample": "REPUBLIC OF BANGLADESH — PASSPORT (SYNTHE SYNTHETIC DEMONSTRATION DOCUMENT — FICTI( Name: Rafiqul Islam  Date of Birth: ",
@@ -579,7 +579,7 @@
       "template": 3,
       "variant": "noise",
       "split": "test",
-      "latencyMs": 242,
+      "latencyMs": 241,
       "ocrConfidence": 91,
       "error": null,
       "textSample": "REPUBLIC OF BANGLADESH — PASSPORT (SYNTHE SYNTHETIC DEMONSTRATION DOCUMENT — FICTI( Name: Sabina Yeasmin  Date of Birth:",
@@ -606,7 +606,7 @@
       "template": 3,
       "variant": "crop",
       "split": "test",
-      "latencyMs": 460,
+      "latencyMs": 457,
       "ocrConfidence": 66,
       "error": null,
       "textSample": "NRLPUVDLIL UF DANOLAUVL ONT — FALOFURIT (oO TIN SYNTHETIC DEMONSTRATION DOCUMENT — FI Name: Sabina Yeasmin  Date of Birt",

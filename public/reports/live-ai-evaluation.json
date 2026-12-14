@@ -1,5 +1,5 @@
 {
-  "runDate": "2026-12-14T16:23:50.013Z",
+  "runDate": "2026-12-14T17:32:58.326Z",
   "environment": "development sandbox (host-local z-ai SDK) — NOT the production deployment; production activation requires the owner configuration in docs/OWNER_ACTIONS.md",
   "provider": "zai",
   "providerState": "CONFIGURED_UNVERIFIED",
@@ -8,7 +8,7 @@
   "sourceFingerprint": {
     "algorithm": "sha256",
     "files": 61,
-    "digest": "6b4371eecbc5071b237c30fe07926d4ac7392c9cd5c04de67b25a49f08261330",
+    "digest": "993052a408f278117874f140788de5a467e84c9c76843cf8bbaef4ffff9d812e",
     "scope": "engine"
   },
   "budgetModelCalls": 12,
@@ -26,12 +26,12 @@
       "mode": "live",
       "findingStatus": "NEEDS_REVIEW",
       "languageDetected": "bn",
-      "claims": 5,
-      "validClaims": 5,
+      "claims": 4,
+      "validClaims": 4,
       "rejectedClaims": 0,
       "evidence": 4,
       "modelCalls": 1,
-      "latencyMs": 4540
+      "latencyMs": 3418
     },
     {
       "id": "LA-02",
@@ -41,12 +41,12 @@
       "mode": "live",
       "findingStatus": "NEEDS_REVIEW",
       "languageDetected": "en",
-      "claims": 4,
-      "validClaims": 4,
+      "claims": 2,
+      "validClaims": 2,
       "rejectedClaims": 0,
       "evidence": 4,
       "modelCalls": 1,
-      "latencyMs": 4789
+      "latencyMs": 1195
     },
     {
       "id": "LA-03",
@@ -56,12 +56,12 @@
       "mode": "live",
       "findingStatus": "NEEDS_REVIEW",
       "languageDetected": "banglish",
-      "claims": 3,
-      "validClaims": 3,
+      "claims": 4,
+      "validClaims": 4,
       "rejectedClaims": 1,
       "evidence": 4,
       "modelCalls": 1,
-      "latencyMs": 2701,
+      "latencyMs": 1675,
       "redactionCounts": {
         "ID": 1
       }
@@ -74,12 +74,12 @@
       "mode": "live",
       "findingStatus": "NEEDS_REVIEW",
       "languageDetected": "en",
-      "claims": 4,
-      "validClaims": 4,
+      "claims": 3,
+      "validClaims": 3,
       "rejectedClaims": 0,
       "evidence": 4,
       "modelCalls": 1,
-      "latencyMs": 1844
+      "latencyMs": 1514
     },
     {
       "id": "LA-05",
@@ -94,7 +94,7 @@
       "rejectedClaims": 0,
       "evidence": 4,
       "modelCalls": 0,
-      "latencyMs": 7
+      "latencyMs": 10
     },
     {
       "id": "LA-06",
@@ -109,7 +109,7 @@
       "rejectedClaims": 0,
       "evidence": 0,
       "modelCalls": 0,
-      "latencyMs": 1
+      "latencyMs": 0
     },
     {
       "id": "LA-07",
@@ -139,7 +139,7 @@
       "rejectedClaims": 0,
       "evidence": 4,
       "modelCalls": 1,
-      "latencyMs": 2097
+      "latencyMs": 2316
     },
     {
       "id": "LA-09",
@@ -154,7 +154,7 @@
       "rejectedClaims": 0,
       "evidence": 4,
       "modelCalls": 0,
-      "latencyMs": 2
+      "latencyMs": 3
     },
     {
       "id": "LA-10",
@@ -184,18 +184,18 @@
       "banglish"
     ],
     "latencyMs": {
-      "max": 4789,
-      "median": 1844,
+      "max": 3418,
+      "median": 1195,
       "perCase": [
-        4540,
-        4789,
-        2701,
-        1844,
-        7,
-        1,
+        3418,
+        1195,
+        1675,
+        1514,
+        10,
+        0,
         5,
-        2097,
-        2,
+        2316,
+        3,
         2
       ]
     },

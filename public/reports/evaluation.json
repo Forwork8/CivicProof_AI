@@ -1,12 +1,12 @@
 {
-  "runDate": "2026-12-14T04:46:45.446Z",
-  "gitCommit": "3b76d1d",
+  "runDate": "2026-12-14T17:32:41.896Z",
+  "gitCommit": "875e790",
   "gitDirty": false,
   "generatedBy": "node tests/evaluate.mjs",
   "sourceFingerprint": {
     "algorithm": "sha256",
     "files": 61,
-    "digest": "454e7cd057f57bb835181bd22e489b336346caf0bf3e9efb77b3cc66fd805de9",
+    "digest": "993052a408f278117874f140788de5a467e84c9c76843cf8bbaef4ffff9d812e",
     "scope": "engine",
     "note": "SHA-256 over sorted (path, bytes) of the evaluated lib/ and tests/ sources plus frozen fixture inputs; recompute with scripts/verify-reports.mjs. Proves a committed report matches the evaluated source even when gitCommit names the pre-release head."
   },
@@ -59,7 +59,7 @@
     }
   },
   "timing": {
-    "suiteMilliseconds": 311.445,
+    "suiteMilliseconds": 286.956,
     "note": "Single local Node run; not production or OCR latency."
   },
   "unmeasured": [
