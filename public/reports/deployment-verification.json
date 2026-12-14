@@ -1,9 +1,9 @@
 {
-  "runDate": "2026-12-14T05:01:45.092Z",
+  "runDate": "2026-12-14T05:35:08.212Z",
   "target": "https://civic-ten-nu.vercel.app",
-  "deployedLabel": "Release v2.7.0 · 107f3fb",
-  "localHead": "107f3fb",
-  "archiveSha256": "2a76b080fa6d81c7dde6d16a6520617a97d96037338ebf6e8cf98ce488aacb3d",
+  "deployedLabel": "Release v2.7.0 · ba7fcec",
+  "localHead": "ba7fcec",
+  "archiveSha256": "f6bb42b55d79979e9b8ba1fb95ff62baadcf688f5cabe391c56898218ec2422a",
   "voiceState": "disabled (honest)",
   "supersedes": "7/10 run of 2026-12-13T13:29:29Z — its 3 failed checks were verification-script defects (innerText cannot see input values or collapsed panels; wrong button labels; aborted RSC prefetches counted as failures), not application defects; each behavior was verified live before this correction",
   "total": 13,
@@ -11,9 +11,9 @@
   "failed": 0,
   "results": [
     {
-      "id": "DEP-01 footer publishes this tree (v2.7.0 + 107f3fb)",
+      "id": "DEP-01 footer publishes this tree (v2.7.0 + ba7fcec)",
       "passed": true,
-      "detail": "found: Release v2.7.0 · 107f3fb"
+      "detail": "found: Release v2.7.0 · ba7fcec"
     },
     {
       "id": "DEP-02 guided demo: Amina preloaded, labeled not-live-OCR",
@@ -68,7 +68,7 @@
     {
       "id": "DEP-16 deployed submission archive byte-identical to this tree",
       "passed": true,
-      "detail": "2a76b080fa6d81c7…"
+      "detail": "f6bb42b55d79979e…"
     },
     {
       "id": "DEP-18 no app/OCR-asset request failures (aborted prefetches excluded)",
