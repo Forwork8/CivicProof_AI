@@ -236,8 +236,6 @@ export default function VoiceInput({ lang, onConfirm }: { lang: 'en' | 'bn'; onC
   }
 
   if (stage === 'unavailable') {
-    const reason = capability?.reason
-      || t('Voice transcription is not available on this deployment.', 'এই ডেপ্লয়মেন্টে ভয়েস ট্রান্সক্রিপশন নেই।');
     return (
       <div className="voice-unavailable">
         <button className="button secondary" disabled type="button">
@@ -245,17 +243,17 @@ export default function VoiceInput({ lang, onConfirm }: { lang: 'en' | 'bn'; onC
         </button>
         <p className="microcopy">
           {t(
-            'Voice transcription is unavailable on this deployment — the microphone action is disabled. Typed questions in Bengali, English and Banglish remain fully available.',
-            'এই ডেপ্লয়মেন্টে ভয়েস ট্রান্সক্রিপশন নেই — মাইক্রোফোন বন্ধ রাখা হয়েছে। বাংলা, ইংরেজি ও বাংলিশে লিখিত প্রশ্ন সম্পূর্ণ চালু আছে।'
+            'Voice is disabled on this deployment. Type your question in Bengali, English or Banglish instead.',
+            'এই ডেপ্লয়মেন্টে ভয়েস বন্ধ রাখা হয়েছে। প্রশ্ন লিখে জিজ্ঞাসা করুন — বাংলা, ইংরেজি বা বাংলিশ।'
           )}
         </p>
-        <p className="microcopy">{reason}</p>
-        {capability?.ownerAction && (
-          <details className="voice-owner-action">
-            <summary>{t('Deployment owner action required', 'ডেপ্লয়মেন্ট মালিকের কাজ দরকার')}</summary>
+        <details className="voice-owner-action">
+          <summary>{t('Why is voice disabled?', 'ভয়েস কেন বন্ধ?')}</summary>
+          {capability?.reason && <p className="microcopy">{capability.reason}</p>}
+          {capability?.ownerAction && (
             <p className="microcopy">{capability.ownerAction}</p>
-          </details>
-        )}
+          )}
+        </details>
       </div>
     );
   }

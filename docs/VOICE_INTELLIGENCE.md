@@ -18,3 +18,14 @@ Multilingual voice input for citizens who find typing difficult — feeding the 
 ## Not claimed
 
 No claim of equal language support, no claim that browser-native speech recognition is local (not used here), no claim that voice privacy is guaranteed, no accuracy claim from a single recording.
+
+## Activation (deployment owner action)
+
+Voice is disabled by default and the citizen interface explains it in one concise sentence; the exact server-side configuration lives here in the technical documentation. To enable it, the deployment owner sets ALL of:
+
+- `AI_TRANSCRIPTION_ENABLED=true` — explicit opt-in; an unset or false value never enables voice
+- `AI_TRANSCRIPTION_PROVIDER=openai` (a Whisper-family multilingual provider; `zai` is the host-local sandbox SDK and must not be presented as a multilingual demonstration)
+- `OPENAI_API_KEY` (server-side only)
+- `AI_TRANSCRIPTION_MODEL` — optional; defaults to `gpt-4o-mini-transcribe`
+
+After activation, run `npm run test:voice` (provider-aware; it refuses to run without the explicit gate) and record the provider/model identity in the capability registry. Verify Bengali, English and Banglish separately and keep voice disabled if any language's tested behavior is inadequate for the demonstration.
