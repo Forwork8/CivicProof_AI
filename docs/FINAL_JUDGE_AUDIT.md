@@ -1,6 +1,8 @@
-# CivicProof AI — Independent Judge Audit (Prompt 06, Phase 12)
+# CivicProof AI — AI-Assisted Technical Judge Review and Internal Release Assessment (Prompt 06, Phase 12)
 
-**Auditor stance:** a skeptical technical judge who did NOT participate in development. **Date:** 2026-12-11 · **Release:** v2.5.0 · Practice assessment only — no official rubric was available to this execution; no official score is claimed.
+**Assessment provenance.** This is an AI-assisted adversarial technical review (Claude Sonnet) executed inside the project's development workflow — **not** an independent human audit and **not** official competition judging. No independent external measurement of any kind has occurred: benchmarks are developer-authored, evaluation labels are developer-generated, teammate feedback was informal, no specialist has reviewed the rule mappings, and no official rubric or score applies. The original document title ("Independent Judge Audit") overstated the independence of this assessment and was corrected in the v2.7.0 review-closure pass. The findings below remain useful as an adversarial self-check.
+
+**Reviewer stance:** a skeptical technical judge simulation. **Date:** 2026-12-11 (assessment) · updated 2026-12-14 (terminology and metrics) · **Release at assessment:** v2.5.0 · Practice assessment only — no official rubric was available to this execution; no official score is claimed.
 
 ## Fifteen hard questions, answered from the implementation and measurements
 
@@ -26,7 +28,7 @@
 | --- | --- |
 | Problem & relevance | Strong — real, evidenced citizen pain; focused scope |
 | Innovation | Strong — authority inversion + evidence-first contract |
-| Engineering quality | Strong — 414-case regression, 54-case RLS + workflow-authority matrix, 121-check browser suite, real production build gates; Weak: voice, hosted integrations |
+| Engineering quality | Strong — 429-case regression, 54-case RLS + workflow-authority matrix, 130-check browser suite, real production build gates (current v2.7.0-release numbers; the v2.5.0 assessment ran 414 and 121 respectively); Weak: voice, hosted integrations |
 | Honesty of claims | Exceptional — capability registry separates implementation/tests/deployment/runtime |
 | Measurability | Good for a prototype; nothing independent |
 | Demo reliability | Good — offline fallback is first-class |
