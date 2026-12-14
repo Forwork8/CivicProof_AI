@@ -1,6 +1,6 @@
 # CivicProof AI — Business Case & Impact Model (Phase 13)
 
-**Status: hypotheses with a measurement plan. No customers, partnerships, revenue, adoption, or government endorsement exist.**
+**Status: hypotheses with a measurement plan. No customers, partnerships, revenue, adoption, or government endorsement exist. No participant testing has been conducted; the ten-participant protocol is ready (`docs/USABILITY_STUDY_KIT.md`) and its results register is explicitly pending (`docs/USABILITY_RESULTS.md`) — every user-impact metric below stays a hypothesis until genuine observations are recorded there.**
 
 ## Users and customers (hypotheses)
 - Bangladeshi citizens preparing e-Passport re-issue (free tier).
