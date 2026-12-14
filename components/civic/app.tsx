@@ -1524,8 +1524,8 @@ export default function CivicApp() {
                 <Shield size={17} />
                 <span>
                   {t(
-                    'Use only clearly watermarked fictional files. OCR runs in your browser (Tesseract, English + Bangla). The SYNTHETIC marker is a demonstration instruction — the engine does not verify it, and a marker never proves that a file contains no real personal data. Review every field before confirming.',
-                    'শুধু স্পষ্টভাবে ওয়াটারমার্ক করা কাল্পনিক ফাইল দিন। Tesseract এই ব্রাউজারেই ইংরেজি ও বাংলা OCR করে। SYNTHETIC লেখাটি শুধু ডেমোর নির্দেশ — ইঞ্জিন এটি যাচাই করে না, এবং এটি কখনোই প্রমাণ করে না যে ফাইলে বাস্তব ব্যক্তিগত তথ্য নেই। প্রতিটি তথ্য যাচাই করে নিশ্চিত করুন।'
+                    'Use only clearly watermarked fictional files. OCR runs locally in your browser (English + Bangla) and never uploads the document anywhere. The SYNTHETIC marker is a demonstration instruction — the engine does not verify it, and a marker never proves that a file contains no real personal data. Review every field before confirming.',
+                    'শুধু স্পষ্টভাবে ওয়াটারমার্ক করা কাল্পনিক ফাইল দিন। OCR আপনার ব্রাউজারেই চলে (ইংরেজি ও বাংলা) এবং ডকুমেন্ট কোথাও আপলোড হয় না। SYNTHETIC লেখাটি শুধু ডেমোর নির্দেশ — ইঞ্জিন এটি যাচাই করে না, এবং এটি কখনোই প্রমাণ করে না যে ফাইলে বাস্তব ব্যক্তিগত তথ্য নেই। প্রতিটি তথ্য যাচাই করে নিশ্চিত করুন।'
                   )}
                 </span>
               </div>
@@ -2016,8 +2016,8 @@ export default function CivicApp() {
                   <div className="notice">
                     <Info size={16} />
                     {t(
-                      'Hybrid retrieval (BM25 + hashed lexical vectors + RRF) grounds every answer in the official evidence registry. Personal data is redacted before any external model call; the deterministic engine stays authoritative.',
-                      'হাইব্রিড অনুসন্ধান (BM25 + হ্যাশ-ভিত্তিক শব্দ-ভেক্টর + RRF) প্রতিটি উত্তর সরকারি প্রমাণের উপর ভিত্তি করে। বাইরের মডেলে যাওয়ার আগে ব্যক্তিগত তথ্য মুছে ফেলা হয়; নির্ধারিত নিয়মই চূড়ান্ত।'
+                      'Every answer is grounded in the collected official sources, and personal data is redacted before any external model call. The deterministic engine stays authoritative.',
+                      'প্রতিটি উত্তর সংগৃহীত সরকারি উৎসের উপর ভিত্তি করে তৈরি; বাইরের মডেলে যাওয়ার আগে ব্যক্তিগত তথ্য মুছে ফেলা হয়। নির্ধারিত নিয়মই চূড়ান্ত।'
                     )}
                   </div>
                   <button className="button primary" disabled={!assistantQ.trim() || !!busy} onClick={runAssistant}>
@@ -2037,22 +2037,28 @@ export default function CivicApp() {
                   <div className="form-content">
                     <div className="panel-title">
                       <h3>
-                        {assistantResult.mode === 'live'
-                          ? t('Live AI answer', 'লাইভ AI উত্তর')
+                        {assistantResult.mode === 'compound'
+                          ? t('Compound question — parts evaluated separately', 'যৌগিক প্রশ্ন — প্রতিটি অংশ আলাদাভাবে যাচাই')
                           : assistantResult.mode === 'gated'
                             ? t('Gated — no answer assumed', 'গেটেড — কোনো অনুমান নয়')
-                            : assistantResult.mode === 'compound'
-                              ? t('Compound question — parts evaluated separately', 'যৌগিক প্রশ্ন — প্রতিটি অংশ আলাদাভাবে যাচাই')
-                              : t('Offline evidence summary', 'অফলাইন প্রমাণ-সারাংশ')}
+                            : assistantResult.mode === 'live'
+                              ? (assistantResult.claims || []).some((c) => c.validation === 'valid' || c.validation === 'has-exception')
+                                ? t('Live AI-assisted explanation', 'লাইভ AI-সহায়িত ব্যাখ্যা')
+                                : t('Live model call — no claim survived validation', 'লাইভ মডেল কল — কোনো দাবি যাচাই উত্তীর্ণ হয়নি')
+                              : assistantResult.findingStatus === 'ABSTAIN'
+                                ? t('Insufficient evidence — needs official clarification', 'প্রমাণ অপর্যাপ্ত — দাপ্তরিক স্পষ্টীকরণ প্রয়োজন')
+                                : assistantResult.findingStatus === 'NEEDS_REVIEW'
+                                  ? t('Conditional guidance — partially supported', 'শর্তসাপেক্ষ নির্দেশনা — আংশিকভাবে সমর্থিত')
+                                  : t('Offline evidence-grounded guidance', 'অফলাইন প্রমাণভিত্তিক নির্দেশনা')}
                       </h3>
-                      <Badge tone={assistantResult.mode === 'live' ? 'sage' : 'neutral'}>
+                      <Badge tone={assistantResult.mode === 'live' ? ((assistantResult.claims || []).some((c) => c.validation === 'valid' || c.validation === 'has-exception') ? 'sage' : 'amber') : 'neutral'}>
                         {assistantResult.mode === 'live'
-                          ? `live · ${assistantResult.provider} · ${assistantResult.chatModel}`
+                          ? `${(assistantResult.claims || []).filter((c) => c.validation === 'valid' || c.validation === 'has-exception').length}/${(assistantResult.claims || []).length + (assistantResult.rejectedClaims || []).length} model claims validated · ${assistantResult.provider} · ${assistantResult.chatModel}`
                           : assistantResult.mode === 'gated'
                             ? `gated: ${assistantResult.gate}`
                             : assistantResult.mode === 'compound'
                               ? `compound · ${assistantResult.findingStatus || ''}`
-                              : 'offline'}
+                              : `offline · ${assistantResult.findingStatus || 'ABSTAIN'}`}
                       </Badge>
                     </div>
                     <p className="microcopy">

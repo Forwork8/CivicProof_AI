@@ -469,7 +469,7 @@ async function main() {
         // Match the ACTUAL result-panel headings only — the idle placeholder
         // ("...উত্তর দেয়") must never count as an answer.
         return {
-          answered: /offline answer|offline evidence|live AI answer|লাইভ AI|অফলাইন প্রমাণ|প্রমাণ-সারাংশ/i.test(txt) && txt.length > 120,
+          answered: /offline answer|offline evidence|live AI answer|live AI-assisted|no claim survived|লাইভ AI|অফলাইন প্রমাণ|প্রমাণভিত্তিক নির্দেশনা/i.test(txt) && txt.length > 120,
           evidence: /EV-[A-Z]\d{2}/.test(txt),
           rateLimited: /Too many transcription|Too many requests|rate limit|অনুরোধ সীমা/i.test(txt),
         };

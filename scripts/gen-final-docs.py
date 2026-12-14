@@ -2,6 +2,14 @@
 """Generate all Prompt-06 competition deliverables in one pass (Phase 9-15)."""
 import json, pathlib, datetime
 
+raise SystemExit(
+    "HISTORICAL one-pass generator (Phase 9-15, 2026-12-11) — DO NOT RUN.\n"
+    "The docs it wrote (FINAL_JUDGE_AUDIT.md, FINAL_PITCH.md, TECHNICAL_VIVA.md, ...) have since\n"
+    "been hand-corrected by the v2.7.0 review-closure passes (terminology, current metrics,\n"
+    "MCP/live-AI additions). Re-running this script would OVERWRITE them with stale content\n"
+    "(old title, 414/121 counts, WER 133.7%). It is kept for provenance only."
+)
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 REPORTS = ROOT / "public" / "reports"
