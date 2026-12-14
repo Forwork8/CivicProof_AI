@@ -1,0 +1,315 @@
+{
+ "engine": "real stdio MCP server (mcp/server.mjs) driven by a real client — no mocks",
+ "runDate": "2026-12-14T04:46:45.025Z",
+ "gitCommit": "3b76d1d",
+ "gitDirty": false,
+ "protocol": "JSON-RPC 2.0 / MCP over stdio",
+ "toolCount": 3,
+ "tools": [
+  "search_evidence",
+  "get_source",
+  "get_report"
+ ],
+ "permissionModel": "read-only: exactly three tools, no write/mutate method, zod-validated bounded arguments, report allowlist, pre-initialize rejection",
+ "total": 37,
+ "passed": 37,
+ "failed": 0,
+ "cases": [
+  {
+   "id": "MCP-01",
+   "group": "handshake",
+   "expected": "2.0",
+   "actual": "2.0",
+   "source": "initialize answers JSON-RPC 2.0",
+   "passed": true
+  },
+  {
+   "id": "MCP-02",
+   "group": "handshake",
+   "expected": "civicproof-mcp",
+   "actual": "civicproof-mcp",
+   "source": "serverInfo names the server",
+   "passed": true
+  },
+  {
+   "id": "MCP-03",
+   "group": "handshake",
+   "expected": true,
+   "actual": true,
+   "source": "tools capability declared static (no dynamic tool injection)",
+   "passed": true
+  },
+  {
+   "id": "MCP-04",
+   "group": "gate7-exactly-three",
+   "expected": 3,
+   "actual": 3,
+   "source": "tools/list returns EXACTLY three tools",
+   "passed": true
+  },
+  {
+   "id": "MCP-05",
+   "group": "gate7-exactly-three",
+   "expected": true,
+   "actual": true,
+   "source": "the three tools are search_evidence, get_source, get_report",
+   "passed": true
+  },
+  {
+   "id": "MCP-06",
+   "group": "gate7-read-only",
+   "expected": 0,
+   "actual": 0,
+   "source": "no tool name suggests any write/mutate operation",
+   "passed": true
+  },
+  {
+   "id": "MCP-07",
+   "group": "gate7-read-only",
+   "expected": true,
+   "actual": true,
+   "source": "every tool description declares itself read-only",
+   "passed": true
+  },
+  {
+   "id": "MCP-08",
+   "group": "gate7-schema",
+   "expected": true,
+   "actual": true,
+   "source": "every tool declares a JSON Schema input contract",
+   "passed": true
+  },
+  {
+   "id": "MCP-09",
+   "group": "gate8-execute",
+   "expected": false,
+   "actual": false,
+   "source": "search_evidence answers without a protocol error",
+   "passed": true
+  },
+  {
+   "id": "MCP-10",
+   "group": "gate8-execute",
+   "expected": true,
+   "actual": true,
+   "source": "search_evidence returns real retrieved passages",
+   "passed": true
+  },
+  {
+   "id": "MCP-11",
+   "group": "gate8-execute",
+   "expected": true,
+   "actual": true,
+   "source": "every passage carries evidence + source provenance",
+   "passed": true
+  },
+  {
+   "id": "MCP-12",
+   "group": "gate8-execute",
+   "expected": true,
+   "actual": true,
+   "source": "the lost-passport GD guidance is retrieved",
+   "passed": true
+  },
+  {
+   "id": "MCP-13",
+   "group": "gate8-execute",
+   "expected": "SRC-01",
+   "actual": "SRC-01",
+   "source": "get_source returns the requested record",
+   "passed": true
+  },
+  {
+   "id": "MCP-14",
+   "group": "gate8-execute",
+   "expected": true,
+   "actual": true,
+   "source": "source record carries full provenance (title, url, access status)",
+   "passed": true
+  },
+  {
+   "id": "MCP-15",
+   "group": "gate8-execute",
+   "expected": 429,
+   "actual": 429,
+   "source": "get_report total matches the generated evaluation.json",
+   "passed": true
+  },
+  {
+   "id": "MCP-16",
+   "group": "gate8-execute",
+   "expected": 429,
+   "actual": 429,
+   "source": "get_report passed count matches the generated artifact",
+   "passed": true
+  },
+  {
+   "id": "MCP-17",
+   "group": "gate8-execute",
+   "expected": true,
+   "actual": true,
+   "source": "get_report carries the generation commit provenance (\"ccf5a50\"; tree HEAD \"3b76d1d\")",
+   "passed": true
+  },
+  {
+   "id": "MCP-20",
+   "group": "gate9-negative",
+   "expected": -32002,
+   "actual": -32002,
+   "source": "requests before initialize are rejected (-32002)",
+   "passed": true
+  },
+  {
+   "id": "MCP-21",
+   "group": "gate9-negative",
+   "expected": -32602,
+   "actual": -32602,
+   "source": "delete_source is rejected as an unknown tool (-32602)",
+   "passed": true
+  },
+  {
+   "id": "MCP-22",
+   "group": "gate9-negative",
+   "expected": true,
+   "actual": true,
+   "source": "the refusal states the read-only posture",
+   "passed": true
+  },
+  {
+   "id": "MCP-23",
+   "group": "gate9-negative",
+   "expected": -32602,
+   "actual": -32602,
+   "source": "update_evidence is rejected (no write tool exists)",
+   "passed": true
+  },
+  {
+   "id": "MCP-23",
+   "group": "gate9-negative",
+   "expected": -32602,
+   "actual": -32602,
+   "source": "admin_set_role is rejected (no write tool exists)",
+   "passed": true
+  },
+  {
+   "id": "MCP-23",
+   "group": "gate9-negative",
+   "expected": -32602,
+   "actual": -32602,
+   "source": "write_report is rejected (no write tool exists)",
+   "passed": true
+  },
+  {
+   "id": "MCP-24",
+   "group": "gate9-negative",
+   "expected": -32601,
+   "actual": -32601,
+   "source": "resources/read is not served (-32601)",
+   "passed": true
+  },
+  {
+   "id": "MCP-25",
+   "group": "gate9-negative",
+   "expected": -32601,
+   "actual": -32601,
+   "source": "prompts/get is not served (-32601)",
+   "passed": true
+  },
+  {
+   "id": "MCP-26",
+   "group": "gate9-negative",
+   "expected": true,
+   "actual": true,
+   "source": "oversized query is rejected with an honest tool error",
+   "passed": true
+  },
+  {
+   "id": "MCP-27",
+   "group": "gate9-negative",
+   "expected": true,
+   "actual": true,
+   "source": "blank query is rejected",
+   "passed": true
+  },
+  {
+   "id": "MCP-28",
+   "group": "gate9-negative",
+   "expected": true,
+   "actual": true,
+   "source": "wrong argument type is rejected",
+   "passed": true
+  },
+  {
+   "id": "MCP-29",
+   "group": "gate9-negative",
+   "expected": true,
+   "actual": true,
+   "source": "path-traversal-shaped sourceId is rejected by schema",
+   "passed": true
+  },
+  {
+   "id": "MCP-30",
+   "group": "gate9-negative",
+   "expected": true,
+   "actual": true,
+   "source": "non-allowlisted report name is rejected (no path read)",
+   "passed": true
+  },
+  {
+   "id": "MCP-31",
+   "group": "gate9-negative",
+   "expected": true,
+   "actual": true,
+   "source": "well-formed but unregistered sourceId gets an honest unknown error listing the registry",
+   "passed": true
+  },
+  {
+   "id": "MCP-32",
+   "group": "gate9-negative",
+   "expected": false,
+   "actual": false,
+   "source": "the NID from the question never appears in the tool response",
+   "passed": true
+  },
+  {
+   "id": "MCP-33",
+   "group": "gate9-negative",
+   "expected": true,
+   "actual": true,
+   "source": "no credential-shaped material in tool output",
+   "passed": true
+  },
+  {
+   "id": "MCP-34",
+   "group": "gate9-negative",
+   "expected": -32700,
+   "actual": -32700,
+   "source": "malformed JSON line is answered with a parse error (-32700)",
+   "passed": true
+  },
+  {
+   "id": "MCP-35",
+   "group": "gate9-negative",
+   "expected": -32600,
+   "actual": -32600,
+   "source": "batch requests are rejected (-32600)",
+   "passed": true
+  },
+  {
+   "id": "MCP-36",
+   "group": "gate9-negative",
+   "expected": 3,
+   "actual": 3,
+   "source": "the server keeps serving exactly three tools after malformed input",
+   "passed": true
+  },
+  {
+   "id": "MCP-37",
+   "group": "gate9-negative",
+   "expected": true,
+   "actual": true,
+   "source": "ping keeps answering after malformed input (no crash)",
+   "passed": true
+  }
+ ]
+}

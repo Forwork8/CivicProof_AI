@@ -23,6 +23,9 @@ import { chromium } from 'playwright';
 import { execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { writeFileSync, readFileSync, mkdirSync, rmSync } from 'node:fs';
+import { APP_VERSION } from '../lib/civic/release.mjs';
+
+const expectedAppVersion = APP_VERSION;
 
 const BASE = 'https://civic-ten-nu.vercel.app';
 const SHOTS = 'public/reports/screenshots/deployment';
@@ -58,9 +61,14 @@ try {
   stamp('home loaded');
   const f = await body(page);
   footerLabel = (f.match(/Release v[0-9.]+ · [0-9a-f]+/) || [''])[0];
-  rec('DEP-01 footer publishes this tree (v2.6.2 + ' + head + ')', new RegExp('v2\\.6\\.2\\s*·\\s*' + head, 'i').test(f), 'found: ' + footerLabel);
+  // v2.7.0: the expected version comes from the application's own release
+  // metadata (no hardcoded release string), and the footer must publish THIS
+  // tree's head.
+  const expectedVersion = 'v' + expectedAppVersion;
+  rec('DEP-01 footer publishes this tree (' + expectedVersion + ' + ' + head + ')', new RegExp(expectedVersion.replace('.', '\\.') + '\\s*·\\s*' + head, 'i').test(f), 'found: ' + footerLabel);
   await page.screenshot({ path: SHOTS + '/01-home.png' });
-  const launch = page.locator('button:has-text("Launch guided demo")');
+  // Bilingual locator (the fresh context opens in the app's Bengali default).
+  const launch = page.locator('button:has-text("Launch guided demo"), button:has-text("গাইডেড ডেমো শুরু করুন")');
   if ((await launch.count()) > 0 && await clickEnabled(launch.first())) {
     await sleep(1200);
     const d = await body(page);
