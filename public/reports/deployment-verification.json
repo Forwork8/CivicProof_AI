@@ -1,8 +1,8 @@
 {
-  "runDate": "2026-12-14T04:58:25.551Z",
+  "runDate": "2026-12-14T05:01:45.092Z",
   "target": "https://civic-ten-nu.vercel.app",
-  "deployedLabel": "Release v2.7.0 · 9bfbeb4",
-  "localHead": "9bfbeb4",
+  "deployedLabel": "Release v2.7.0 · 107f3fb",
+  "localHead": "107f3fb",
   "archiveSha256": "2a76b080fa6d81c7dde6d16a6520617a97d96037338ebf6e8cf98ce488aacb3d",
   "voiceState": "disabled (honest)",
   "supersedes": "7/10 run of 2026-12-13T13:29:29Z — its 3 failed checks were verification-script defects (innerText cannot see input values or collapsed panels; wrong button labels; aborted RSC prefetches counted as failures), not application defects; each behavior was verified live before this correction",
@@ -11,9 +11,9 @@
   "failed": 0,
   "results": [
     {
-      "id": "DEP-01 footer publishes this tree (v2.7.0 + 9bfbeb4)",
+      "id": "DEP-01 footer publishes this tree (v2.7.0 + 107f3fb)",
       "passed": true,
-      "detail": "found: Release v2.7.0 · 9bfbeb4"
+      "detail": "found: Release v2.7.0 · 107f3fb"
     },
     {
       "id": "DEP-02 guided demo: Amina preloaded, labeled not-live-OCR",
