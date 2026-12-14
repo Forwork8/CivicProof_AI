@@ -1798,8 +1798,20 @@
   {
     "id": "DOC-CLS-04",
     "group": "classification",
-    "expected": "OTHER",
-    "source": "generic labeled document → other"
+    "expected": "UNKNOWN",
+    "source": "generic labeled document → uncertain (never \"another document type\")"
+  },
+  {
+    "id": "DOC-CLS-04b",
+    "group": "classification",
+    "expected": true,
+    "source": "text without identifying evidence gets a clear uncertainty note"
+  },
+  {
+    "id": "DOC-CLS-04c",
+    "group": "classification",
+    "expected": true,
+    "source": "uncertain text never raises the mismatch warning"
   },
   {
     "id": "DOC-CLS-05",
@@ -1818,6 +1830,48 @@
     "group": "classification",
     "expected": true,
     "source": "classification never claims authenticity or fraud detection"
+  },
+  {
+    "id": "DOC-CLS-08",
+    "group": "classification",
+    "expected": "NID",
+    "source": "shipped NID sample (real OCR text) → NID, no false warning"
+  },
+  {
+    "id": "DOC-CLS-08b",
+    "group": "classification",
+    "expected": true,
+    "source": "shipped NID sample raises no type warning"
+  },
+  {
+    "id": "DOC-CLS-09",
+    "group": "classification",
+    "expected": "PASSPORT",
+    "source": "shipped passport sample (real OCR text) → PASSPORT"
+  },
+  {
+    "id": "DOC-CLS-10",
+    "group": "classification",
+    "expected": "NID",
+    "source": "self-declared type line is identifying evidence"
+  },
+  {
+    "id": "DOC-CLS-11",
+    "group": "classification",
+    "expected": "UNKNOWN",
+    "source": "genuinely conflicting NID+passport evidence → unknown, never a guess"
+  },
+  {
+    "id": "DOC-CLS-11b",
+    "group": "classification",
+    "expected": true,
+    "source": "conflicting evidence carries an explicit conflict note"
+  },
+  {
+    "id": "DOC-CLS-12",
+    "group": "classification",
+    "expected": "UNKNOWN",
+    "source": "weak single-signal evidence → uncertain, below the reporting bar"
   },
   {
     "id": "DOC-EXT-01",
@@ -1961,7 +2015,7 @@
     "id": "DOC-LIFE-01",
     "group": "extraction provenance",
     "expected": true,
-    "source": "five provenance methods defined"
+    "source": "six provenance methods defined (imported text added v2.7.0)"
   },
   {
     "id": "DOC-LIFE-02",
@@ -1974,6 +2028,42 @@
     "group": "extraction provenance",
     "expected": true,
     "source": "direct PDF text is never labeled as live image OCR"
+  },
+  {
+    "id": "DOC-LIFE-04",
+    "group": "extraction provenance",
+    "expected": "Imported text file",
+    "source": "imported TXT files get their own honest provenance label"
+  },
+  {
+    "id": "DOC-LIFE-05",
+    "group": "extraction provenance",
+    "expected": true,
+    "source": "imported text is never labeled as manual entry"
+  },
+  {
+    "id": "DOC-LIFE-06",
+    "group": "extraction provenance",
+    "expected": "ইমপোর্ট করা টেক্সট ফাইল",
+    "source": "Bengali label for imported text files"
+  },
+  {
+    "id": "DOC-LIFE-07",
+    "group": "extraction provenance",
+    "expected": true,
+    "source": "imported text never masquerades as OCR or PDF extraction"
+  },
+  {
+    "id": "DOC-LIFE-08",
+    "group": "extraction provenance",
+    "expected": "Amina Rahman",
+    "source": "shipped NID TXT extracts the fictional name via IMPORTED_TEXT"
+  },
+  {
+    "id": "DOC-LIFE-09",
+    "group": "extraction provenance",
+    "expected": "IMPORTED_TEXT",
+    "source": "the extraction schema accepts and records IMPORTED_TEXT"
   },
   {
     "id": "DOC-QA-01",
@@ -2471,7 +2561,7 @@
     "id": "SYNC-01",
     "group": "evidence sync",
     "expected": true,
-    "source": "registry engine count 414/414 vs actual 414/414 offline cases — registry and generated evaluation must agree"
+    "source": "registry engine count 429/429 vs actual 429/429 offline cases — registry and generated evaluation must agree"
   },
   {
     "id": "SYNC-02",
@@ -2483,6 +2573,6 @@
     "id": "SYNC-03",
     "group": "evidence sync",
     "expected": true,
-    "source": "registry OCR evidence (name/dob/type) vs ocr-evaluation.json name 19/20 · dob 18/20 · type 12/20 · 296ms"
+    "source": "registry OCR evidence (name/dob/type) vs ocr-evaluation.json name 19/20 · dob 18/20 · type 16/20 · 286ms"
   }
 ]

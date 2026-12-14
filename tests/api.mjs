@@ -63,6 +63,32 @@ try {
 }
 console.log('Assistant API validation passed.');
 
+// ── v2.7.0: server failures map to 500, input errors stay 400 ──
+// The independent review found one catch-all 400 for every failure in the
+// assistant POST handler. The route now separates the phases; this test
+// simulates a generation-dependency exception (a failing answerQuery module
+// injected in place of the real one) and asserts the contract:
+//   dependency crash → 500 retryable, never "correct your question"
+//   malformed JSON   → 400 input error, on the very same route
+const failingGenerate = 'export async function answerQuery(){throw new Error("simulated engine outage");}';
+const fSource=fs.readFileSync('app/api/assistant/route.ts','utf8')
+ .replace("'@/lib/civic/ai/generate.mjs'","'data:text/javascript;base64,"+Buffer.from(failingGenerate).toString('base64')+"'")
+ .replace("'@/lib/civic/ai/provider.mjs'","'"+pathToFileURL(process.cwd()+'/lib/civic/ai/provider.mjs').href+"'")
+ .replace("'@/lib/civic/ai/limits.mjs'","'"+pathToFileURL(process.cwd()+'/lib/civic/ai/limits.mjs').href+"'");
+const fCode=ts.transpileModule(fSource,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
+const F=await import('data:text/javascript;base64,'+Buffer.from(fCode).toString('base64'));
+const { resetLimitsForTest: rlF } = await import(pathToFileURL(process.cwd()+'/lib/civic/ai/limits.mjs').href);
+rlF();
+const crash=await F.POST(new Request('https://civicproof.test/api/assistant',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:'হারানো পাসপোর্টের জন্য কী কাগজ লাগবে?'})}));
+assert.equal(crash.status,500,'a dependency exception is a server failure (500), never a 400');
+assert.ok((await crash.json()).error.includes('unavailable'),'the 500 message is retryable, not a correction request');
+console.log('PASS API: assistant dependency failure → 500 (not 400)');
+const badJson=await F.POST(new Request('https://civicproof.test/api/assistant',{method:'POST',body:'{'}));
+assert.equal(badJson.status,400,'malformed JSON stays a 400 input error');
+assert.ok((await badJson.json()).error.includes('Invalid JSON'),'input errors keep their specific message');
+console.log('PASS API: assistant malformed JSON → 400 (input/server classes distinguished)');
+console.log('Assistant error-class validation passed.');
+
 // ── Transcribe route (v2.6.1): explicit-enable gate + server-side validation ──
 // The next/server shim lets the route module import without a Next.js server.
 const nextShim = "data:text/javascript;base64," + Buffer.from(

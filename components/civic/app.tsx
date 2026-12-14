@@ -92,9 +92,10 @@ type Context = Partial<typeof defaultContext>;
 type Fields = { name: string; dob: string; type?: string; synthetic?: boolean };
 /** Per-document provenance metadata (transient; masked values only in persistence). */
 type DocMeta = {
-  method: 'IMAGE_OCR' | 'SCANNED_PDF_OCR' | 'PDF_TEXT' | 'MANUAL_ENTRY' | 'PRELOADED_SAMPLE';
+  method: 'IMAGE_OCR' | 'SCANNED_PDF_OCR' | 'PDF_TEXT' | 'IMPORTED_TEXT' | 'MANUAL_ENTRY' | 'PRELOADED_SAMPLE';
   documentType: 'NID' | 'PASSPORT' | 'OTHER' | 'UNKNOWN';
   slotMismatch: string | null;
+  typeUncertainty: string | null;
   fieldConfidence: { name: number | null; dob: number | null; documentNumber: number | null };
   maskedNumber: string;
   warnings: string[];
@@ -321,6 +322,33 @@ const judgeNav: readonly NavEntry[] = [
 ] as const;
 
 /**
+ * Stable event-type identifiers. Identifiers are stored verbatim in saved
+ * events and JSON exports; only the DISPLAYED names follow the language
+ * switch (v2.7.0 review fix: the Bengali form no longer shows English
+ * category values). The Add-an-event form offers the citizen categories;
+ * 'Document preflight' is a programmatic label with its own translation.
+ */
+const EVENT_CATEGORIES = [
+  'Application submission',
+  'Receipt',
+  'Additional-document request',
+  'Resubmission',
+  'Follow-up',
+  'Delay',
+  'Clarification request',
+] as const;
+const EVENT_LABELS: Record<string, string> = {
+  'Application submission': 'আবেদন জমা',
+  Receipt: 'রশিদ',
+  'Additional-document request': 'অতিরিক্ত কাগজপত্রের চাহিদা',
+  Resubmission: 'পুনঃজমা',
+  'Follow-up': 'ফলো-আপ',
+  Delay: 'বিলম্ব',
+  'Clarification request': 'ব্যাখ্যার অনুরোধ',
+  'Document preflight': 'কাগজপত্র যাচাই',
+};
+
+/**
  * Guided demonstration: a complete, clearly synthetic scenario (NID "Amina
  * Rahman" vs passport "Amina Rahaman", DOB 1998-04-12, information changing)
  * walked through in seven labelled steps. Steps describe the flow; nothing is
@@ -408,6 +436,12 @@ const pages: Record<string, [string, string, string, string]> = {
     'বাড়তি কোনো কাগজ চেয়েছে?',
     'Find what the available guidance actually supports.',
     'প্রকাশিত তথ্য কী বলছে যাচাই করুন।',
+  ],
+  '/assistant': [
+    'Answers with evidence.',
+    'প্রমাণসহ উত্তর।',
+    'Ask in Bengali, English or Banglish — every answer cites official sources.',
+    'বাংলা, ইংরেজি বা বাংলিশে জিজ্ঞাসা করুন — প্রতিটি উত্তর সরকারি উৎস উল্লেখ করে।',
   ],
   '/journey': [
     'Keep the whole story together.',
@@ -753,6 +787,7 @@ export default function CivicApp() {
       method: opts.method,
       documentType: docType,
       slotMismatch: classification.mismatchWarning,
+      typeUncertainty: classification.uncertainty,
       fieldConfidence: {
         name: structured.fields.name.confidence,
         dob: structured.fields.dob.confidence,
@@ -766,6 +801,33 @@ export default function CivicApp() {
     setState((s) => ({ ...s, fields: { ...s.fields, [kind]: fields }, confirmed: false }));
     setDocMeta((m) => ({ ...m, [kind]: meta }));
     setTexts((s) => ({ ...s, [kind]: text }));
+  }
+
+  /**
+   * First hand-typed value on a slot with no extraction provenance records
+   * the honest "Manual entry" source (v2.7.0 review fix: user-entered values
+   * get their own label; imported text files are no longer mislabeled).
+   * Edits after a real extraction keep the original provenance.
+   */
+  function markManualEntry(kind: 'nid' | 'passport') {
+    setDocMeta((m) =>
+      m[kind]
+        ? m
+        : {
+            ...m,
+            [kind]: {
+              method: 'MANUAL_ENTRY',
+              documentType: 'UNKNOWN',
+              slotMismatch: null,
+              typeUncertainty: null,
+              fieldConfidence: { name: null, dob: null, documentNumber: null },
+              maskedNumber: '',
+              warnings: [],
+              qualityIssues: [],
+              pages: 1,
+            },
+          }
+    );
   }
 
   /* Unmount invalidation (v2.6.1): the App Router unmounts this component on
@@ -824,8 +886,11 @@ export default function CivicApp() {
       let pages = 1;
       let fieldPage: number | undefined;
       if (file.type === 'text/plain') {
+        // Plain-text import: the file was READ from disk — the values are not
+        // hand-typed. Provenance says "Imported text file" (v2.7.0 review fix:
+        // MANUAL_ENTRY is reserved for values the user types themselves).
         text = await file.text();
-        method = 'MANUAL_ENTRY';
+        method = 'IMPORTED_TEXT';
       } else {
         let input: File | string = file;
         if (file.type === 'application/pdf') {
@@ -1317,7 +1382,7 @@ export default function CivicApp() {
                   </div>
                 </div>
               </section>
-              <JudgeStrip onLaunchDemo={launchDemo} />
+              <JudgeStrip lang={lang} />
               <div className="stats">
                 <Stat
                   icon={Files}
@@ -1343,8 +1408,11 @@ export default function CivicApp() {
                 <Stat
                   icon={Database}
                   value={registry.retrieved.toString().padStart(2, '0')}
-                  label={t('Official source records', 'সরকারি উৎসের রেকর্ড')}
-                  foot={rules.length + ' ' + t('draft rule mappings', 'খসড়া নিয়মের মানচিত্র')}
+                  label={t('Retrievable sources', 'বিষয়বস্তুসহ প্রাপ্ত উৎস')}
+                  foot={t(
+                    registry.retrieved + ' of ' + registry.registered + ' registered sources retrievable',
+                    registry.registered + 'টি নিবন্ধিত উৎসের মধ্যে ' + registry.retrieved + 'টি বিষয়বস্তুসহ প্রাপ্ত'
+                  )}
                 />
               </div>
               <div className="dashboard-grid">
@@ -1540,13 +1608,14 @@ export default function CivicApp() {
                           value={state.fields[kind].name}
                           placeholder={t('Extract or enter the fictional name', 'কাল্পনিক নাম লিখুন')}
                           maxLength={120}
-                          onChange={(e) =>
+                          onChange={(e) => {
+                            markManualEntry(kind);
                             setState((s) => ({
                               ...s,
                               confirmed: false,
                               fields: { ...s.fields, [kind]: { ...s.fields[kind], name: e.target.value } },
-                            }))
-                          }
+                            }));
+                          }}
                         />
                       </label>
                       <label>
@@ -1555,13 +1624,14 @@ export default function CivicApp() {
                           value={state.fields[kind].dob}
                           placeholder="1998-04-12"
                           maxLength={30}
-                          onChange={(e) =>
+                          onChange={(e) => {
+                            markManualEntry(kind);
                             setState((s) => ({
                               ...s,
                               confirmed: false,
                               fields: { ...s.fields, [kind]: { ...s.fields[kind], dob: e.target.value } },
-                            }))
-                          }
+                            }));
+                          }}
                         />
                       </label>
                       <details>
@@ -1622,6 +1692,12 @@ export default function CivicApp() {
                               <AlertTriangle size={16} />
                               {docMeta[kind]!.slotMismatch}
                             </div>
+                          )}
+                          {docMeta[kind]!.typeUncertainty && (
+                            <p className="microcopy">
+                              ⚠ {docMeta[kind]!.typeUncertainty}{' '}
+                              {t('(reported honestly; never guessed)', '(সততার সঙ্গে জানানো হলো; অনুমান করা হয় না)')}
+                            </p>
                           )}
                           {docMeta[kind]!.warnings.map((w) => (
                             <p className="microcopy" key={w}>⚠ {w}</p>
@@ -2280,16 +2356,10 @@ export default function CivicApp() {
                           value={eventType}
                           onChange={(e) => setEventType(e.target.value)}
                         >
-                          {[
-                            'Application submission',
-                            'Receipt',
-                            'Additional-document request',
-                            'Resubmission',
-                            'Follow-up',
-                            'Delay',
-                            'Clarification request',
-                          ].map((v) => (
-                            <option key={v}>{v}</option>
+                          {EVENT_CATEGORIES.map((v) => (
+                            <option key={v} value={v}>
+                              {t(v, EVENT_LABELS[v] || v)}
+                            </option>
                           ))}
                         </select>
                       </label>
@@ -2365,7 +2435,7 @@ export default function CivicApp() {
                         </span>
                         <div className="event-body">
                           <div className="event-top">
-                            <h3>{e.type}</h3>
+                            <h3>{t(e.type, EVENT_LABELS[e.type] || e.type)}</h3>
                             <button
                               className="icon-button danger"
                               aria-label="Delete event"

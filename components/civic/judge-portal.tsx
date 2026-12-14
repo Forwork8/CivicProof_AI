@@ -2,6 +2,15 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+} from 'recharts';
+import {
   ShieldCheck,
   Shield,
   Activity,
@@ -18,7 +27,6 @@ import {
   Server,
   FlaskConical,
   UserCheck,
-  Play,
 } from 'lucide-react';
 import { registryStats } from '@/lib/civic/engine.mjs';
 import { releaseLabel, sourceTreeUrl, REPOSITORY_URL, CANONICAL_URL, COMMIT_SHA } from '@/lib/civic/release.mjs';
@@ -109,41 +117,41 @@ function groupStats(cases: EvalCase[]): GroupStat[] {
 /**
  * Homepage entry point for judges: one-click access to evaluation results,
  * the real architecture and the security boundaries.
+ *
+ * v2.7.0 review fixes: the panel follows the workspace language switch
+ * (Bengali or English), and it no longer duplicates the guided-demo launch
+ * action — the hero keeps the single prominent launch control, and this panel
+ * offers the distinct evidence links instead.
  */
-export function JudgeStrip({ onLaunchDemo }: { onLaunchDemo?: () => void }) {
+export function JudgeStrip({ lang = 'en' }: { lang?: 'en' | 'bn' }) {
+  const en = lang !== 'bn';
   return (
     <section className="panel judge-strip">
       <div>
         <Badge tone="green">
           <ShieldCheck size={13} />
-          JUDGE EVIDENCE PORTAL
+          {en ? 'JUDGE EVIDENCE PORTAL' : 'জজ এভিডেন্স পোর্টাল'}
         </Badge>
-        <h3>Verify everything in one place</h3>
+        <h3>{en ? 'Verify everything in one place' : 'সবকিছু এক জায়গায় যাচাই করুন'}</h3>
         <p>
-          Machine-generated evaluation results, the actually deployed architecture, and an honest security
-          boundary — each one click. Or start the guided demonstration for the full citizen workflow on
-          synthetic documents.
+          {en
+            ? 'Machine-generated evaluation results, the actually deployed architecture, and an honest security boundary — each one click.'
+            : 'মেশিন-জেনারেটেড মূল্যায়নের ফলাফল, সত্যিই স্থাপন করা সিস্টেম আর্কিটেকচার এবং একটি সৎ নিরাপত্তা সীমানা — প্রতিটি এক ক্লিকে।'}
         </p>
       </div>
       <div className="judge-links">
         <Link className="button secondary small" href="/evaluation">
           <Activity size={15} />
-          Evaluation results
+          {en ? 'Evaluation results' : 'মূল্যায়নের ফলাফল'}
         </Link>
         <Link className="button secondary small" href="/architecture">
           <Layers size={15} />
-          Architecture
+          {en ? 'Architecture' : 'সিস্টেম আর্কিটেকচার'}
         </Link>
         <Link className="button secondary small" href="/security">
           <LockKeyhole size={15} />
-          Security &amp; responsible AI
+          {en ? 'Security & responsible AI' : 'নিরাপত্তা ও দায়িত্বশীল AI'}
         </Link>
-        {onLaunchDemo && (
-          <button className="button primary small" onClick={onLaunchDemo}>
-            <Play size={15} />
-            Launch guided demo
-          </button>
-        )}
       </div>
     </section>
   );
@@ -224,6 +232,34 @@ export function EvaluationPortal() {
               <span>Pass rate</span>
             </div>
           </div>
+
+          {/* v2.7.0: a real chart (Recharts) over the generated report — the
+              judge analytics visualize the artifact data, never hardcoded
+              numbers. Bars derive from the same groupStats as the table. */}
+          <section className="panel doc-section chart-panel">
+            <div className="panel-title">
+              <div>
+                <span className="eyebrow">SUITE OUTCOMES — CHARTED FROM THE REPORT</span>
+                <h3>Pass/fail by suite (Recharts)</h3>
+              </div>
+              <Badge>{groups.length} suites · {report.cases.length} cases</Badge>
+            </div>
+            <div className="chart-frame">
+              <ResponsiveContainer width="100%" height={Math.max(220, groups.length * 26)}>
+                <BarChart data={groups} layout="vertical" margin={{ top: 4, right: 24, bottom: 4, left: 8 }}>
+                  <CartesianGrid strokeDasharray="3 3" horizontal={false} />
+                  <XAxis type="number" allowDecimals={false} label={{ value: 'cases', position: 'insideBottomRight', offset: -4 }} />
+                  <YAxis type="category" dataKey="name" width={168} tick={{ fontSize: 12 }} />
+                  <Tooltip />
+                  <Bar dataKey="passed" name="Passed" stackId="s" fill="#15803d" isAnimationActive={false} />
+                  <Bar dataKey="failed" name="Failed" stackId="s" fill="#b45309" isAnimationActive={false} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+            <p className="microcopy">
+              Rendered by Recharts from <code>public/reports/evaluation.json</code> (generated {new Date(report.runDate).toISOString().slice(0, 10)} at commit {reportCommit || 'not recorded'}). Failures, if any, appear in amber — never hidden.
+            </p>
+          </section>
 
           <section className="panel doc-section">
             <div className="panel-title">

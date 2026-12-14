@@ -255,6 +255,18 @@ async function main() {
       } else {
         record('BR-02 mobile drawer opens (real toggle)', vp.name, false, 'toggle button not found');
       }
+      // ── BR-19e assistant question field discoverable at entry (phone) ──
+      await page.goto(BASE + '/assistant', { waitUntil: 'networkidle' });
+      await page.waitForTimeout(500);
+      const fieldInfo = await page.evaluate(() => {
+        const ta = document.querySelector('.checker-layout textarea');
+        if (!ta) return { found: false };
+        const r = ta.getBoundingClientRect();
+        return { found: true, inViewport: r.top < window.innerHeight && r.bottom > 0 && r.width > 0, top: Math.round(r.top), vh: window.innerHeight };
+      });
+      record('BR-19e assistant question field discoverable at entry (mobile)', vp.name,
+        fieldInfo.found && fieldInfo.inViewport,
+        fieldInfo.found ? `field top ${fieldInfo.top}px in ${fieldInfo.vh}px viewport` : 'question field not found on entry');
     }
 
     // ── BR-03 click the ACTUAL workspace breadcrumb ─────────────────────
@@ -293,6 +305,25 @@ async function main() {
     const honestDates = await page.evaluate(() => /Publication date not verified|যাচাই হয়নি|Not verified/i.test(document.body.innerText));
     record('BR-09 unknown publication dates labeled honestly', vp.name, honestDates);
     await page.screenshot({ path: `${SHOTS}/sources-${vp.name}.png` });
+
+    // ── BR-21 (v2.7.0) judge analytics: a real Recharts chart fed by the ──
+    // generated evaluation report (never hardcoded numbers).
+    if (vp.name === '1366x768') {
+      await page.goto(BASE + '/evaluation', { waitUntil: 'networkidle' });
+      await page.waitForTimeout(900);
+      const chart = await page.evaluate(() => {
+        const frame = document.querySelector('.chart-frame');
+        const svg = frame?.querySelector('svg.recharts-surface');
+        const bars = frame ? frame.querySelectorAll('.recharts-bar-rectangle, .recharts-bar').length : 0;
+        const axis = frame ? frame.querySelectorAll('.recharts-yAxis .recharts-cartesian-axis-tick').length : 0;
+        const heading = document.body.innerText.includes('Pass/fail by suite');
+        return { hasFrame: !!frame, hasSvg: !!svg, bars, axis, heading };
+      });
+      record('BR-21 evaluation portal renders a Recharts chart from the generated report', '1366x768',
+        chart.hasFrame && chart.hasSvg && chart.bars > 0 && chart.axis > 0 && chart.heading,
+        JSON.stringify(chart));
+      await page.screenshot({ path: `${SHOTS}/evaluation-chart.png` });
+    }
 
     // ── BR-13 keyboard: Tab focus reaches the last nav item, in view ────
     await page.goto(BASE + '/', { waitUntil: 'networkidle' });
@@ -342,7 +373,10 @@ async function main() {
 
     // ── BR-06 guided demo: the full Amina scenario ───────────────────────
     await page.goto(BASE + '/', { waitUntil: 'networkidle' });
-    const launchBtn = page.locator('button:has-text("Launch guided demo")');
+    // Bilingual locator (suite convention): a fresh context opens in the
+    // app's Bengali default, so the launch control must be found in either
+    // language — the guided demo itself is language-independent.
+    const launchBtn = page.locator('button:has-text("Launch guided demo"), button:has-text("গাইডেড ডেমো শুরু করুন")');
     if ((await launchBtn.count()) > 0) {
       await launchBtn.first().click();
       await page.waitForTimeout(700);
@@ -375,6 +409,37 @@ async function main() {
       await page.screenshot({ path: `${SHOTS}/guided-demo-document-check.png` });
     } else {
       record('BR-06a guided demo active (banner + step 1)', '1366x768', false, 'launch button not found');
+    }
+
+    // ── BR-20 (v2.7.0) TXT import is labeled "Imported text file" ───────
+    // Independent-review fix: importing a plain-text file used to be
+    // mislabeled "Manual entry". Upload the shipped sample content for real
+    // and read the provenance label that actually renders.
+    {
+      await page.goto(BASE + '/document-check', { waitUntil: 'networkidle' });
+      const nidInput = page.locator('input[aria-label="Upload synthetic nid"]');
+      if ((await nidInput.count()) > 0) {
+        const shippedTxt = readFileSync('public/samples/synthetic-nid.txt', 'utf8');
+        await nidInput.setInputFiles({ name: 'synthetic-nid.txt', mimeType: 'text/plain', buffer: Buffer.from(shippedTxt, 'utf8') });
+        await page.waitForTimeout(900);
+        try { await page.locator('details summary', { hasText: /Extracted text|পড়া লেখা/ }).first().click({ timeout: 2000 }); } catch {}
+        await page.waitForTimeout(300);
+        const provenance = await page.evaluate(() => {
+          const panels = [...document.querySelectorAll('.extraction-meta, .ocr-origin')];
+          return panels.map((p) => p.innerText).join(' | ');
+        });
+        const imported = /Imported text file|ইমপোর্ট করা টেক্সট ফাইল/i.test(provenance);
+        const notManual = !/Manual entry|নিজ হাতে লেখা/i.test(provenance);
+        record('BR-20 TXT import provenance reads "Imported text file" (not "Manual entry")', '1366x768',
+          imported && notManual, provenance.slice(0, 120));
+        const extractedName = await page.evaluate(() => {
+          const inputs = [...document.querySelectorAll('.field-editor input')];
+          return inputs[0]?.value || '';
+        });
+        record('BR-20b TXT import extracts the fictional name', '1366x768', /Amina Rahman/i.test(extractedName), `"${extractedName}"`);
+      } else {
+        record('BR-20 TXT import provenance reads "Imported text file" (not "Manual entry")', '1366x768', false, 'NID upload input not found');
+      }
     }
 
     // ── BR-07 assistant answer quality with evidence ────────────────────
@@ -441,6 +506,47 @@ async function main() {
     record('BR-08 unsupported demand abstains (result container)', '1366x768', gated,
       gated ? 'explicit gated/abstain state inside the result panel' : 'no gated state in result container');
     await page.screenshot({ path: `${SHOTS}/assistant-abstain.png` });
+
+    // ── BR-19 (v2.7.0) the assistant route renders exactly one view ──────
+    // Regression for the independent-review finding: /assistant previously
+    // fell back to the dashboard hero AND rendered the assistant farther
+    // down the same page (missing page-metadata entry). Each assertion below
+    // would have FAILED on v2.6.2.
+    await page.goto(BASE + '/assistant', { waitUntil: 'networkidle' });
+    await page.waitForTimeout(600);
+    const singleView = await page.evaluate(() => ({
+      heroCount: document.querySelectorAll('section.hero').length,
+      statsCount: document.querySelectorAll('.stats').length,
+      hasAssistantLayout: !!document.querySelector('.checker-layout'),
+      hasQuestionField: !!document.querySelector('.checker-layout textarea'),
+      judgeStripLaunchButtons: [...document.querySelectorAll('button')].filter((b) => /Launch guided demo/i.test(b.innerText || '')).length,
+    }));
+    record('BR-19a direct /assistant renders exactly one intended view (no dashboard fallback)', '1366x768',
+      singleView.heroCount === 0 && singleView.statsCount === 0 && singleView.hasAssistantLayout && singleView.hasQuestionField,
+      JSON.stringify(singleView));
+    const assistantHeading = await page.evaluate(() => document.querySelector('.page-heading h1')?.innerText || '');
+    record('BR-19b /assistant heading is the assistant view (not Overview)', '1366x768',
+      /Answers with evidence|প্রমাণসহ উত্তর/i.test(assistantHeading), `"${assistantHeading}"`);
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.waitForTimeout(600);
+    const afterReload = await page.evaluate(() => ({
+      heroCount: document.querySelectorAll('section.hero').length,
+      hasAssistantLayout: !!document.querySelector('.checker-layout'),
+    }));
+    record('BR-19c /assistant stays the single view after refresh', '1366x768',
+      afterReload.heroCount === 0 && afterReload.hasAssistantLayout, JSON.stringify(afterReload));
+    await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    await page.locator('.nav-item', { hasText: /Ask CivicProof AI|AI সহকারী/ }).first().click();
+    await page.waitForTimeout(700);
+    const viaSidebar = await page.evaluate(() => ({
+      path: location.pathname,
+      heroCount: document.querySelectorAll('section.hero').length,
+      hasAssistantLayout: !!document.querySelector('.checker-layout'),
+    }));
+    record('BR-19d sidebar navigation opens the assistant single view', '1366x768',
+      viaSidebar.path === '/assistant' && viaSidebar.heroCount === 0 && viaSidebar.hasAssistantLayout,
+      JSON.stringify(viaSidebar));
+    await page.screenshot({ path: `${SHOTS}/assistant-entry.png` });
 
     // ── BR-10 clarification letter: generate → edit → download → verify ─
     await page.goto(BASE + '/clarification', { waitUntil: 'networkidle' });

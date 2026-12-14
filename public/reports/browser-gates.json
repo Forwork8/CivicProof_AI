@@ -1,5 +1,5 @@
 {
-  "runDate": "2026-12-13T13:08:44.293Z",
+  "runDate": "2026-12-14T04:35:01.128Z",
   "tool": "Playwright (chromium headless; fake media device for the voice lifecycle) against the production build on http://127.0.0.1:3210",
   "viewports": [
     "1920x1080",
@@ -15,12 +15,12 @@
   ],
   "sourceFingerprint": {
     "algorithm": "sha256",
-    "files": 151,
-    "digest": "f299cc97e3005625758d4b4c434a2914b2b113ea221f96feb2363d6a73057187",
+    "files": 152,
+    "digest": "059f14f8df5a54793f7d7ab5163ffa0ef54713a8ea527de4553c62dde2e749f2",
     "scope": "app"
   },
-  "total": 121,
-  "passed": 121,
+  "total": 130,
+  "passed": 130,
   "failed": 0,
   "note": "Behavioral gates: real wheel/touch/keyboard/click interaction, computed WCAG contrast, guided-demo scenario, assistant answer/abstention quality, letter generate-edit-download verification, and the microphone lifecycle with deterministic browser audio fixtures and a MOCKED transcription endpoint (never presented as live provider execution). Firefox/WebKit passes remain an owner action if required. Tesseract CDN noise is the only excluded console class; app-route and API failures are not hidden.",
   "results": [
@@ -211,6 +211,12 @@
       "detail": ""
     },
     {
+      "id": "BR-21 evaluation portal renders a Recharts chart from the generated report",
+      "viewport": "1366x768",
+      "passed": true,
+      "detail": "{\"hasFrame\":true,\"hasSvg\":true,\"bars\":64,\"axis\":62,\"heading\":true}"
+    },
+    {
       "id": "BR-13 keyboard focus reaches last nav item, scrolled into view",
       "viewport": "1366x768",
       "passed": true,
@@ -385,6 +391,12 @@
       "detail": ""
     },
     {
+      "id": "BR-19e assistant question field discoverable at entry (mobile)",
+      "viewport": "390x844",
+      "passed": true,
+      "detail": "field top 343px in 844px viewport"
+    },
+    {
       "id": "BR-03 workspace breadcrumb click → /dashboard",
       "viewport": "390x844",
       "passed": true,
@@ -449,6 +461,12 @@
       "viewport": "360x800",
       "passed": true,
       "detail": ""
+    },
+    {
+      "id": "BR-19e assistant question field discoverable at entry (mobile)",
+      "viewport": "360x800",
+      "passed": true,
+      "detail": "field top 366px in 800px viewport"
     },
     {
       "id": "BR-03 workspace breadcrumb click → /dashboard",
@@ -517,6 +535,18 @@
       "detail": ""
     },
     {
+      "id": "BR-20 TXT import provenance reads \"Imported text file\" (not \"Manual entry\")",
+      "viewport": "1366x768",
+      "passed": true,
+      "detail": "Imported text file | সংগ্রহের উৎস: ইমপোর্ট করা টেক্সট ফাইল · এই পদ্ধতিতে আত্মবিশ্বাস সংখ্যা নেই।\n\n⚠ No document number d"
+    },
+    {
+      "id": "BR-20b TXT import extracts the fictional name",
+      "viewport": "1366x768",
+      "passed": true,
+      "detail": "\"Amina Rahman\""
+    },
+    {
       "id": "BR-07 assistant answers the Bengali question (result panel)",
       "viewport": "1366x768",
       "passed": true,
@@ -533,6 +563,30 @@
       "viewport": "1366x768",
       "passed": true,
       "detail": "explicit gated/abstain state inside the result panel"
+    },
+    {
+      "id": "BR-19a direct /assistant renders exactly one intended view (no dashboard fallback)",
+      "viewport": "1366x768",
+      "passed": true,
+      "detail": "{\"heroCount\":0,\"statsCount\":0,\"hasAssistantLayout\":true,\"hasQuestionField\":true,\"judgeStripLaunchButtons\":0}"
+    },
+    {
+      "id": "BR-19b /assistant heading is the assistant view (not Overview)",
+      "viewport": "1366x768",
+      "passed": true,
+      "detail": "\"প্রমাণসহ উত্তর।\""
+    },
+    {
+      "id": "BR-19c /assistant stays the single view after refresh",
+      "viewport": "1366x768",
+      "passed": true,
+      "detail": "{\"heroCount\":0,\"hasAssistantLayout\":true}"
+    },
+    {
+      "id": "BR-19d sidebar navigation opens the assistant single view",
+      "viewport": "1366x768",
+      "passed": true,
+      "detail": "{\"path\":\"/assistant\",\"heroCount\":0,\"hasAssistantLayout\":true}"
     },
     {
       "id": "BR-10a editable letter draft generated",

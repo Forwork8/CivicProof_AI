@@ -28,20 +28,44 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  // Input validation phase: every failure here is the caller's fault and maps
+  // to a 4xx status the client can act on (v2.7.0 review fix: a malformed
+  // request and a crashed dependency used to share one catch-all 400).
+  let raw: string;
   try {
     const size = Number(request.headers.get('content-length') || 0);
     if (size > 12000) return Response.json({ error: 'Request too large' }, { status: 413 });
-    const raw = await request.text();
+    raw = await request.text();
     if (raw.length > 12000) return Response.json({ error: 'Request too large' }, { status: 413 });
-    const body = JSON.parse(raw);
-    if (typeof body.query !== 'string' || !body.query.trim()) return Response.json({ error: 'A query is required' }, { status: 400 });
+  } catch {
+    return Response.json({ error: 'The request body could not be read.' }, { status: 400 });
+  }
+  let body: { query?: unknown; sessionId?: unknown; context?: unknown };
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return Response.json({ error: 'Invalid JSON. Use structured questions only.' }, { status: 400 });
+  }
+  if (typeof body.query !== 'string' || !body.query.trim()) return Response.json({ error: 'A query is required' }, { status: 400 });
+  // Generation phase (including the shared rate-limit dependency): an
+  // exception here is a SERVER failure, never an input error — the client
+  // gets a retryable 500, not "correct your question". Gate denials still
+  // return their own 429.
+  try {
     const config = resolveAIConfig();
     const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'local';
     const gate = await consumeAIRequest({ sessionId: typeof body.sessionId === 'string' ? body.sessionId.slice(0, 64) : undefined, ip, provider: config.provider, limits: config.limits });
     if (!gate.allowed) return Response.json({ error: 'Rate limit reached (' + gate.reason + '). Try again later.', scope: gate.scope || 'unknown' }, { status: 429, headers: { 'Retry-After': String(gate.retryAfterSeconds || 3600) } });
-    const result = await answerQuery(body.query, body.context && typeof body.context === 'object' ? body.context : {});
+    const context: Record<string, unknown> =
+      body.context && typeof body.context === 'object' ? (body.context as Record<string, unknown>) : {};
+    const result = await answerQuery(body.query, context);
     return Response.json(result, { headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
-  } catch {
-    return Response.json({ error: 'Invalid request. Use structured questions only.' }, { status: 400 });
+  } catch (err) {
+    // Server-side log only: the message of the error, never the question.
+    console.error('assistant generation failed:', err instanceof Error ? err.message : String(err));
+    return Response.json(
+      { error: 'The assistant is temporarily unavailable. Please retry in a moment.' },
+      { status: 500, headers: { 'Retry-After': '30' } }
+    );
   }
 }

@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-13T13:06:46.630Z",
+  "generatedAt": "2026-12-14T04:26:34.667Z",
   "rule": "Implementation status, local tests, deployment configuration and runtime verification are SEPARATE fields; a single global \"implemented\" badge is forbidden.",
-  "count": 13,
-  "implemented": 12,
+  "count": 14,
+  "implemented": 13,
   "planned": 1,
   "runtimeVerified": 7,
-  "localOnly": 4,
+  "localOnly": 5,
   "notConfigured": 2,
   "capabilities": [
     {
@@ -16,8 +16,8 @@
       "localTested": true,
       "deployedConfig": true,
       "runtime": "runtime-verified",
-      "verifiedAt": "2026-12-13",
-      "verifiedEnv": "offline regression suite (414/414 offline suite — public/reports/evaluation.json; count guarded by SYNC-01 against drift)",
+      "verifiedAt": "2026-12-14",
+      "verifiedEnv": "offline regression suite (429/429 offline suite — public/reports/evaluation.json; count guarded by SYNC-01 against drift)",
       "algorithm": "Normalization + explicit UNKNOWN three-valued logic; deterministic findings outrank model confidence",
       "artifact": "public/reports/evaluation.json",
       "limitations": [
@@ -33,13 +33,13 @@
       "localTested": true,
       "deployedConfig": true,
       "runtime": "runtime-verified",
-      "verifiedAt": "2026-12-13",
-      "verifiedEnv": "local benchmark on FROZEN synthetic fixtures (name 19/20, DOB 18/20, classification 12/20; the measured average latency lives in public/reports/ocr-evaluation.json — machine-dependent, never hardcoded here; accuracy numbers guarded by SYNC-03)",
+      "verifiedAt": "2026-12-14",
+      "verifiedEnv": "local benchmark on FROZEN synthetic fixtures (name 19/20, DOB 18/20, classification 16/20; the measured average latency lives in public/reports/ocr-evaluation.json — machine-dependent, never hardcoded here; accuracy numbers guarded by SYNC-03)",
       "algorithm": "Tesseract.js 5 worker OCR; PDF.js 4.10 text/first-page-OCR; magic-byte validation",
       "artifact": "public/reports/ocr-evaluation.json",
       "limitations": [
-        "Classification weak (12/20) on synthetic images",
-        "Rotation and cropped documents degrade",
+        "The 4 cropped-variant fixtures classify as honest UNKNOWN (heading cropped away) — never guessed",
+        "Rotation and cropped documents degrade recognition",
         "OCR language assets load from public CDNs (requires network)"
       ]
     },
@@ -234,6 +234,23 @@
         "0 specialist-reviewed records",
         "1 discovery-only source (SRC-05) is not evidence",
         "5 sources environment-blocked at retrieval time"
+      ]
+    },
+    {
+      "id": "mcp-server",
+      "area": "Integration",
+      "title": "MCP server: exactly three read-only tools over stdio (JSON-RPC 2.0)",
+      "implementation": "implemented",
+      "localTested": true,
+      "deployedConfig": false,
+      "runtime": "local-verification-only",
+      "verifiedAt": "2026-12-14",
+      "verifiedEnv": "real client/server acceptance (37/37: initialize handshake, exactly-three tools, all three tools executed against the live server, permissions and negative security tests) — public/reports/mcp-validation.json",
+      "algorithm": "stdio transport; search_evidence reuses the assistant hybrid retrieval (same redaction pipeline); get_source returns registry provenance; get_report reads a fixed allowlist of generated artifacts; zod-validated bounded arguments; no write tool exists",
+      "artifact": "public/reports/mcp-validation.json",
+      "limitations": [
+        "The MCP server is a LOCAL stdio service (node mcp/server.mjs) — it is not exposed as an HTTP endpoint on the Vercel deployment",
+        "Only three read-only tools exist by design; write/mutate operations are impossible through this surface"
       ]
     }
   ]

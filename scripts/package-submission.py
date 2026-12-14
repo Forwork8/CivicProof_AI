@@ -6,7 +6,7 @@ root = Path(__file__).resolve().parents[1]
 out = root / "public" / "reports" / "CivicProof_Submission_Package.zip"
 manifest_out = root / "public" / "reports" / "release-manifest.json"
 skip = {".git", "node_modules", "dist", ".next", ".vinext", ".wrangler", ".sites-runtime", "tmp", "outputs", "work", ".codex", ".agents", "__pycache__", ".venv", "venv"}
-allowed_dirs = {"app", "components", "lib", "worker", "db", "drizzle", "migrations", "hooks", "scripts", "tests", "docs", "public", "vendor", "services", "supabase", ".openai"}
+allowed_dirs = {"app", "components", "lib", "worker", "db", "drizzle", "mcp", "migrations", "hooks", "scripts", "tests", "docs", "public", "vendor", "services", "supabase", ".openai"}
 allowed_root = {".gitignore", ".npmrc", ".env.example", "package.json", "package-lock.json", "tsconfig.json", "next.config.ts", "vite.config.ts", "postcss.config.mjs", "eslint.config.mjs", "components.json", "drizzle.config.ts", "cloudflare-env.d.ts", "middleware.ts", "vercel.json", "LICENSE"}
 entries = []
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
@@ -46,6 +46,12 @@ with zipfile.ZipFile(out) as z:
         "supabase/migrations/0003_activation_gate.sql",
         "supabase/migrations/0004_workflow_authority.sql",
         "scripts/verify-reports.mjs",
+        # v2.7.0: the MCP service is part of the release (gates 7–9).
+        "mcp/server.mjs",
+        "mcp/client.mjs",
+        "tests/mcp.mjs",
+        "scripts/mcp-demo.mjs",
+        "docs/MCP_SERVER.md",
     ]:
         assert "CivicProof_AI/" + needed in names, needed
     # The public downloadable copies must match the committed root files.
@@ -67,7 +73,7 @@ with zipfile.ZipFile(out) as z:
         if not info.is_dir():
             file_hashes[info.filename] = hashlib.sha256(z.read(info.filename)).hexdigest()
 manifest = {
-    "release": "CivicProof AI v2.6.2",
+    "release": "CivicProof AI v2.7.0",
     "archive": "public/reports/CivicProof_Submission_Package.zip",
     "archiveSha256": digest,
     "archiveBytes": out.stat().st_size,

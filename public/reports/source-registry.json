@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T13:06:46.629Z",
+  "generatedAt": "2026-12-14T04:26:34.666Z",
   "stats": {
     "registered": 12,
     "directlyRetrieved": 3,
@@ -94,7 +94,7 @@
     ],
     "vectorNormalization": "L2 (unit length); cosine similarity",
     "preprocessingVersion": "NFKC + Bengali numeral folding + zero-width removal + alias dictionary v0.1 (query side only)",
-    "generatedAt": "2026-12-13T13:06:46.629Z",
+    "generatedAt": "2026-12-14T04:26:34.666Z",
     "similarity": "cosine"
   },
   "evidence": [
