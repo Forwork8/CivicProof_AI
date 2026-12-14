@@ -31,7 +31,8 @@
     "mcp:demo": "node scripts/mcp-demo.mjs",
     "gen:ocr-fixtures": "python3 scripts/gen-ocr-fixtures.py",
     "verify:reports": "node scripts/verify-reports.mjs",
-    "test:live:eval": "node scripts/eval-live-ai.mjs"
+    "test:live:eval": "node scripts/eval-live-ai.mjs",
+    "recheck:sources": "node scripts/recheck-sources.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

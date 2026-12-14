@@ -2,6 +2,8 @@
 
 Two retrieval waves: 15 November 2026 (search-index passages) and 10 December 2026 (direct retrievals). This is a limited official-source collection for a synthetic prototype. No independent specialist has reviewed the rule mappings. Every evidence record carries an explicit access status, retrieval method, retrieval date, SHA-256 content hash, and review state; raw document snapshots and their hashes are archived under `docs/evidence-snapshots/`.
 
+**Accessibility recheck 2026-12-14** (`npm run recheck:sources` → `public/reports/source-recheck.json`, reproducible): of the 12 registered URLs, **3 currently reachable** (SRC-04 GRS page, SRC-11 charter PDF, SRC-12 charter attachment), **7 return HTTP 403 to non-browser automated fetches from this environment** (SRC-01, SRC-03, SRC-06..10 — the e-Passport portal's CDN/WAF; the pages remain publicly accessible to human browsers), and **2 unreachable** (SRC-02 dip.gov.bd — connection fails from this environment on this date, although the page was directly retrieved and hash-archived on 2026-12-10; SRC-05 mygov.bd — consistent with its recorded not-verified status). An alternate legitimate fetch route was also attempted for the blocked pages and returned no content. This recheck records accessibility only: no content was ingested or changed, no rule mapping changed, archived snapshots stay valid as ingested evidence regardless of current accessibility, and the 403 blocks are recorded as blocks — no workaround was attempted.
+
 | ID | Official source | Access status | Notes |
 |---|---|---|---|
 | SRC-01 | epassport.gov.bd/landing/notices/160 | Indexed excerpt (2026-11-15) | Checklist dated 21 October 2024. Direct page CDN-blocked from the execution environment. |

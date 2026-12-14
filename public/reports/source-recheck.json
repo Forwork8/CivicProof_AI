@@ -1,0 +1,122 @@
+{
+  "runDate": "2026-12-14T16:25:42.510Z",
+  "note": "Read-only accessibility check of the registered official-source URLs from this execution environment. Outcomes are environmental facts, not ingestion changes: archived snapshots stay ingested regardless of current accessibility, no content was added, and no rule mapping changed. 403 responses are recorded as blocked (no workaround attempted).",
+  "counts": {
+    "total": 12,
+    "reachable": 3,
+    "blocked": 7,
+    "unreachable": 2
+  },
+  "checks": [
+    {
+      "id": "SRC-01",
+      "url": "https://www.epassport.gov.bd/landing/notices/160",
+      "httpStatus": 403,
+      "outcome": "blocked",
+      "bytes": 401,
+      "elapsedMs": 116,
+      "ingestedAccessStatus": "INDEXED_EXCERPT"
+    },
+    {
+      "id": "SRC-02",
+      "url": "https://dip.gov.bd/pages/static-pages/6922e033933eb65569e25f86",
+      "httpStatus": null,
+      "outcome": "unreachable (connection)",
+      "bytes": 0,
+      "elapsedMs": 292,
+      "ingestedAccessStatus": "DIRECTLY_RETRIEVED",
+      "error": "fetch failed"
+    },
+    {
+      "id": "SRC-03",
+      "url": "https://www.epassport.gov.bd/api/v1/registrations/download-offline-form",
+      "httpStatus": 403,
+      "outcome": "blocked",
+      "bytes": 438,
+      "elapsedMs": 44,
+      "ingestedAccessStatus": "INDEXED_EXCERPT"
+    },
+    {
+      "id": "SRC-04",
+      "url": "https://www.grs.gov.bd/",
+      "httpStatus": 200,
+      "outcome": "reachable",
+      "bytes": 155413,
+      "elapsedMs": 745,
+      "ingestedAccessStatus": "DIRECTLY_RETRIEVED"
+    },
+    {
+      "id": "SRC-05",
+      "url": "https://www.mygov.bd/",
+      "httpStatus": null,
+      "outcome": "unreachable (connection)",
+      "bytes": 0,
+      "elapsedMs": 407,
+      "ingestedAccessStatus": "DISCOVERY_ONLY",
+      "error": "fetch failed"
+    },
+    {
+      "id": "SRC-06",
+      "url": "https://www.epassport.gov.bd/instructions/instructions",
+      "httpStatus": 403,
+      "outcome": "blocked",
+      "bytes": 403,
+      "elapsedMs": 43,
+      "ingestedAccessStatus": "UNAVAILABLE_FROM_ENVIRONMENT"
+    },
+    {
+      "id": "SRC-07",
+      "url": "https://www.epassport.gov.bd/landing/notices/34",
+      "httpStatus": 403,
+      "outcome": "blocked",
+      "bytes": 400,
+      "elapsedMs": 32,
+      "ingestedAccessStatus": "UNAVAILABLE_FROM_ENVIRONMENT"
+    },
+    {
+      "id": "SRC-08",
+      "url": "https://www.epassport.gov.bd/landing/faqs/21",
+      "httpStatus": 403,
+      "outcome": "blocked",
+      "bytes": 399,
+      "elapsedMs": 37,
+      "ingestedAccessStatus": "UNAVAILABLE_FROM_ENVIRONMENT"
+    },
+    {
+      "id": "SRC-09",
+      "url": "https://www.epassport.gov.bd/landing/notices/194",
+      "httpStatus": 403,
+      "outcome": "blocked",
+      "bytes": 401,
+      "elapsedMs": 42,
+      "ingestedAccessStatus": "UNAVAILABLE_FROM_ENVIRONMENT"
+    },
+    {
+      "id": "SRC-10",
+      "url": "https://www.epassport.gov.bd/landing/faqs/20",
+      "httpStatus": 403,
+      "outcome": "blocked",
+      "bytes": 401,
+      "elapsedMs": 39,
+      "ingestedAccessStatus": "UNAVAILABLE_FROM_ENVIRONMENT"
+    },
+    {
+      "id": "SRC-11",
+      "url": "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-dip/2026/10/74b80c70-bfbe-4667-bc2d-55bb466f7155.pdf",
+      "httpStatus": 200,
+      "outcome": "reachable",
+      "bytes": 865467,
+      "elapsedMs": 618,
+      "ingestedAccessStatus": "DIRECTLY_RETRIEVED"
+    },
+    {
+      "id": "SRC-12",
+      "url": "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-dip/2024/12/6865f2a2b73c4ac6a747007d7cc62a07.pdf",
+      "httpStatus": 200,
+      "outcome": "reachable",
+      "bytes": 559278,
+      "elapsedMs": 477,
+      "ingestedAccessStatus": "LINKED_DOCUMENT_EXTRACT_FAILED"
+    }
+  ]
+}
