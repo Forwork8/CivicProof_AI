@@ -30,7 +30,8 @@
     "test:mcp": "node tests/mcp.mjs",
     "mcp:demo": "node scripts/mcp-demo.mjs",
     "gen:ocr-fixtures": "python3 scripts/gen-ocr-fixtures.py",
-    "verify:reports": "node scripts/verify-reports.mjs"
+    "verify:reports": "node scripts/verify-reports.mjs",
+    "test:live:eval": "node scripts/eval-live-ai.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
