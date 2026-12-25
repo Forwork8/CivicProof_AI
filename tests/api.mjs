@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';import fs from 'node:fs';import ts from 'typescript';import {pathToFileURL} from 'node:url';
-const source=fs.readFileSync('app/api/evidence/route.ts','utf8').replace('@/lib/civic/engine.mjs',pathToFileURL(process.cwd()+'/lib/civic/engine.mjs').href);
+const source=fs.readFileSync('app/api/evidence/route.ts','utf8').replace('@/lib/civic/request-body.mjs',pathToFileURL(process.cwd()+'/lib/civic/request-body.mjs').href).replace('@/lib/civic/engine.mjs',pathToFileURL(process.cwd()+'/lib/civic/engine.mjs').href);
 const code=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
 const {GET,POST}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
 const get=await GET();assert.equal(get.status,200);const registry=await get.json();assert.ok(registry.rules.length>=16,'rule registry must not shrink');assert.ok(new Set(registry.rules.map(r=>r.id)).size===registry.rules.length,'rule ids must be unique');assert.equal(registry.model,'none');
@@ -9,6 +9,7 @@ const malformed=await POST(new Request('https://civicproof.test/api/evidence',{m
 // Assistant route: offline mode (AI_ENABLED=false) keeps every test deterministic.
 process.env.AI_ENABLED='false';
 const aSource=fs.readFileSync('app/api/assistant/route.ts','utf8')
+ .replace('@/lib/civic/request-body.mjs',pathToFileURL(process.cwd()+'/lib/civic/request-body.mjs').href)
  .replace('@/lib/civic/ai/generate.mjs',pathToFileURL(process.cwd()+'/lib/civic/ai/generate.mjs').href)
  .replace('@/lib/civic/ai/provider.mjs',pathToFileURL(process.cwd()+'/lib/civic/ai/provider.mjs').href)
  .replace('@/lib/civic/ai/limits.mjs',pathToFileURL(process.cwd()+'/lib/civic/ai/limits.mjs').href);
@@ -76,6 +77,7 @@ console.log('Assistant API validation passed.');
 //   malformed JSON   → 400 input error, on the very same route
 const failingGenerate = 'export async function answerQuery(){throw new Error("simulated engine outage");}';
 const fSource=fs.readFileSync('app/api/assistant/route.ts','utf8')
+ .replace('@/lib/civic/request-body.mjs',pathToFileURL(process.cwd()+'/lib/civic/request-body.mjs').href)
  .replace("'@/lib/civic/ai/generate.mjs'","'data:text/javascript;base64,"+Buffer.from(failingGenerate).toString('base64')+"'")
  .replace("'@/lib/civic/ai/provider.mjs'","'"+pathToFileURL(process.cwd()+'/lib/civic/ai/provider.mjs').href+"'")
  .replace("'@/lib/civic/ai/limits.mjs'","'"+pathToFileURL(process.cwd()+'/lib/civic/ai/limits.mjs').href+"'");
@@ -174,3 +176,21 @@ try {
   resetLimitsForTest();
 }
 console.log('Transcribe API validation passed.');
+
+// Contract cases: exact byte boundary, malformed UTF-8, timed-out chunked
+// streams and compound evidence referential integrity.
+const { readBoundedJson } = await import('../lib/civic/request-body.mjs');
+const makeStream = chunks => new Request('https://civicproof.test/api/evidence',{method:'POST',duplex:'half',body:new ReadableStream({start(c){for(const part of chunks)c.enqueue(part);c.close();}})});
+const encoder=new TextEncoder();
+assert.equal((await readBoundedJson(makeStream([encoder.encode('{"x":"'+ 'ক'.repeat(4000)+'"}')]))).status,413);
+assert.equal((await readBoundedJson(makeStream([new Uint8Array([0x7b,0xff,0x7d])]))).status,400);
+const stalled=new Request('https://civicproof.test/api/evidence',{method:'POST',duplex:'half',body:new ReadableStream({start(c){c.enqueue(encoder.encode('{'));},cancel(){return new Promise(()=>{});}})});
+assert.equal((await readBoundedJson(stalled,12000,20)).status,408);
+const over = await A.POST(makeStream([encoder.encode('{"query":"'+ 'a'.repeat(2001)+'"}')]));
+assert.equal(over.status,400);
+const {answerQuery}=await import('../lib/civic/ai/generate.mjs');
+const compound=await answerQuery('lost passport, correction, marriage, NOC and divorce documents');
+assert.equal(compound.mode,'compound');
+const seen = new Set(compound.evidence.map(e=>e.evidenceId));
+for(const f of compound.subFindings){assert.ok(f.evidenceIds.every(id=>seen.has(id)),'each cited sub-finding ID resolves to a returned evidence record');if(f.excerpt)assert.ok(seen.has(f.excerpt.evidenceId));}
+console.log('PASS: byte-bounded streaming, timeout, malformed UTF-8, early query cap and compound citation integrity.');

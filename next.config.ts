@@ -13,7 +13,8 @@ const nextConfig: NextConfig = {
       {key:"X-Frame-Options",value:"DENY"},
       {key:"Referrer-Policy",value:"no-referrer"},
       {key:"Permissions-Policy",value:"camera=(), geolocation=(), microphone=(self)"},
-    ]}];
+    ]},
+    ...['/account/:path*','/admin/:path*','/review/:path*','/api/cases/:path*','/api/admin/:path*','/api/review/:path*','/auth/callback'].map(source=>({source,headers:[{key:"Cache-Control",value:"no-store"}]}))];
   },
   env: {
     // Expose the deploying Git commit (provided by Vercel at build time) as
