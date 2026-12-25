@@ -66,7 +66,7 @@ export async function POST(request: Request) {
     return Response.json(result, { headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
   } catch (err) {
     // Server-side log only: the message of the error, never the question.
-    console.error('assistant generation failed:', err instanceof Error ? err.message : String(err));
+    console.error('assistant generation failed (sanitized)');
     return Response.json(
       { error: 'The assistant is temporarily unavailable. Please retry in a moment.' },
       { status: 500, headers: { 'Retry-After': '30' } }
