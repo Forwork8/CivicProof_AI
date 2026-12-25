@@ -5,7 +5,8 @@ import { NextResponse, type NextRequest } from 'next/server';
 /**
  * Session refresh + protected-route redirects (Phase 3/5).
  *
- * The middleware refreshes Supabase auth cookies on every matched request.
+ * The middleware refreshes Supabase auth cookies only on authenticated workflow routes.
+ * Public guidance and AI retrieval must not depend on the auth service.
  * It is a CONVENIENCE boundary only — every protected page, API route and
  * the database RLS independently verify identity and role. When Supabase is
  * not configured the middleware is a no-op and protected routes still deny
@@ -41,19 +42,28 @@ export async function middleware(request: NextRequest) {
     },
   });
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  let user = null;
+  try {
+    const result = await supabase.auth.getUser();
+    user = result.data.user;
+  } catch {
+    // A dependency outage cannot authenticate anyone. The guarded route
+    // will deny access; the public demo is outside this matcher.
+  }
 
   if (!user && PROTECTED_PREFIXES.some((p) => path === p || path.startsWith(p + '/'))) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = '/login';
     redirectUrl.searchParams.set('next', path);
-    return NextResponse.redirect(redirectUrl);
+    const redirect = NextResponse.redirect(redirectUrl);
+    for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
+    redirect.headers.set('Cache-Control','no-store');
+    return redirect;
   }
+  response.headers.set('Cache-Control','no-store');
   return response;
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|samples|reports|api/evidence).*)'],
+  matcher: ['/account/:path*', '/review/:path*', '/admin/:path*', '/api/cases/:path*', '/api/review/:path*', '/api/admin/:path*'],
 };

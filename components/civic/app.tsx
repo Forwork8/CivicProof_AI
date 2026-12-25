@@ -1338,7 +1338,7 @@ export default function CivicApp() {
                       'গাইডেড ডেমো টাইপ করা কাল্পনিক তথ্য লোড করে। নমুনা ছবিতে আসল OCR চালাতে আলাদা বোতাম চাপুন, তথ্য নিশ্চিত করে তুলনা ও প্রমাণ দেখুন।'
                     )}
                   </p>
-                  <div className="button-row"><a className="button secondary" href="/transparency">{t('Public service transparency', 'সরকারি সেবার স্বচ্ছতা')} <ArrowUpRight size={16} /></a></div>
+                  <div className="button-row"><Link className="button secondary" href="/transparency">{t('Public service transparency', 'সরকারি সেবার স্বচ্ছতা')} <ArrowUpRight size={16} /></Link></div>
                   <div className="hero-foot">
                     <LockKeyhole size={13} />
                     {t(

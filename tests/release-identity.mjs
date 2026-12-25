@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+process.env.NEXT_PUBLIC_GIT_REPO_SLUG='Forwork8/CivicProof_AI';
+process.env.NEXT_PUBLIC_PROJECT_PRODUCTION_HOST='civic-proof-ai.vercel.app';
+process.env.NEXT_PUBLIC_GIT_COMMIT_SHA='1234567890abcdef1234567890abcdef12345678';
+const r=await import('../lib/civic/release.mjs');
+assert.equal(r.REPOSITORY_URL,'https://github.com/Forwork8/CivicProof_AI');
+assert.equal(r.CANONICAL_URL,'https://civic-proof-ai.vercel.app/');
+assert.equal(r.COMMIT_SHA,'1234567');
+assert.equal(r.sourceTreeUrl(),'https://github.com/Forwork8/CivicProof_AI/tree/'+process.env.NEXT_PUBLIC_GIT_COMMIT_SHA);
+console.log('PASS: deployment repository, production host and full commit provenance.');

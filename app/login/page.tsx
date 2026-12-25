@@ -27,13 +27,18 @@ export default function LoginPage() {
     const supabase = getSupabaseBrowserClient();
     if (!supabase) return;
     setBusy(true);
-    const { error: err } = await supabase.auth.signInWithOtp({
-      email,
-      options: { shouldCreateUser: false, emailRedirectTo: window.location.origin + '/auth/callback?next=' + encodeURIComponent(destination()) }, // no unrestricted self-registration
-    });
-    setBusy(false);
-    if (err) { setError('Sign-in could not start. Use an authorized account and try again.'); return; }
-    setSent(true);
+    try {
+      const { error: err } = await supabase.auth.signInWithOtp({
+        email,
+        options: { shouldCreateUser: false, emailRedirectTo: window.location.origin + '/auth/callback?next=' + encodeURIComponent(destination()) },
+      });
+      if (err) throw err;
+      setSent(true);
+    } catch {
+      setError('Sign-in could not start. Use an authorized account and try again.');
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function verifyCode(e:React.FormEvent){

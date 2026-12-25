@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { evidenceIndex, registryStats, rules, sources } from '@/lib/civic/engine.mjs';
 import { FEE_REFERENCE, OFFICIAL_SERVICE_LINKS } from '@/lib/civic/service-transparency.mjs';
 import styles from './transparency.module.css';
@@ -13,7 +14,7 @@ export default function TransparencyPage() {
   const sourceList = sources as Source[];
   const ruleList = rules as Rule[];
   return <main className={styles.main}>
-    <a className={styles.back} href="/">← CivicProof workspace / নাগরিক কর্মক্ষেত্র</a>
+    <Link className={styles.back} href="/">← CivicProof workspace / নাগরিক কর্মক্ষেত্র</Link>
     <header className={styles.header}>
       <p className={styles.kicker}>CivicProof AI · Public reference</p>
       <h1>সরকারি সেবার স্বচ্ছতা <span>Public service transparency</span></h1>
@@ -51,6 +52,6 @@ export default function TransparencyPage() {
         </details>;
       })}</div>
     </section>
-    <footer>Independent synthetic prototype. No public spending records, real citizen outcomes, government partnership, or corruption-reduction claim. <a href="/sources">Original source registry</a>.</footer>
+    <footer>Independent synthetic prototype. No public spending records, real citizen outcomes, government partnership, or corruption-reduction claim. <Link href="/sources">Original source registry</Link>.</footer>
   </main>;
 }

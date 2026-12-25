@@ -1,3 +1,4 @@
+import {readBoundedJson} from '@/lib/civic/request-body.mjs';
 import { answerQuery } from '@/lib/civic/ai/generate.mjs';
 import { resolveAIConfig, providerStatus } from '@/lib/civic/ai/provider.mjs';
 import { consumeAIRequest } from '@/lib/civic/ai/limits.mjs';
@@ -31,26 +32,10 @@ export async function POST(request: Request) {
   // Input validation phase: every failure here is the caller's fault and maps
   // to a 4xx status the client can act on (v2.7.0 review fix: a malformed
   // request and a crashed dependency used to share one catch-all 400).
-  let raw: string;
-  try {
-    const size = Number(request.headers.get('content-length') || 0);
-    if (size > 12000) return Response.json({ error: 'Request too large' }, { status: 413 });
-    raw = await request.text();
-    if (raw.length > 12000) return Response.json({ error: 'Request too large' }, { status: 413 });
-  } catch {
-    return Response.json({ error: 'The request body could not be read.' }, { status: 400 });
-  }
-  let body: { query?: unknown; sessionId?: unknown; context?: unknown };
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      return Response.json({ error: 'Expected a JSON object.' }, { status: 400 });
-    }
-    body = parsed;
-  } catch {
-    return Response.json({ error: 'Invalid JSON. Use structured questions only.' }, { status: 400 });
-  }
-  if (typeof body.query !== 'string' || !body.query.trim()) return Response.json({ error: 'A query is required' }, { status: 400 });
+  const parsed = await readBoundedJson(request);
+  if(!parsed.ok) return Response.json({error:parsed.error},{status:parsed.status,headers:{'Cache-Control':'no-store'}});
+  const body = parsed.body;
+  if (typeof body.query !== 'string' || !body.query.trim() || body.query.length>2000) return Response.json({ error: 'Enter a question between 1 and 2,000 characters.' }, { status: 400, headers:{'Cache-Control':'no-store'} });
   // Generation phase (including the shared rate-limit dependency): an
   // exception here is a SERVER failure, never an input error — the client
   // gets a retryable 500, not "correct your question". Gate denials still
@@ -64,7 +49,7 @@ export async function POST(request: Request) {
       body.context && typeof body.context === 'object' && !Array.isArray(body.context) ? (body.context as Record<string, unknown>) : {};
     const result = await answerQuery(body.query, context);
     return Response.json(result, { headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
-  } catch (err) {
+  } catch {
     // Server-side log only: the message of the error, never the question.
     console.error('assistant generation failed (sanitized)');
     return Response.json(

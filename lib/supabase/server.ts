@@ -53,7 +53,12 @@ export async function getSupabaseServerClient(): Promise<SupabaseServerClient | 
 export async function getAuthUser(): Promise<{ id: string; email: string | null } | null> {
   const supabase = await getSupabaseServerClient();
   if (!supabase) return null;
-  const { data, error } = await supabase.auth.getUser();
-  if (error || !data?.user) return null;
-  return { id: data.user.id, email: data.user.email ?? null };
+  try {
+    const { data, error } = await supabase.auth.getUser();
+    if (error || !data?.user) return null;
+    return { id: data.user.id, email: data.user.email ?? null };
+  } catch {
+    // Backend outage must fail closed, never fabricate an authenticated user.
+    return null;
+  }
 }
