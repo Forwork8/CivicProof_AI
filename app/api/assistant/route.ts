@@ -42,7 +42,11 @@ export async function POST(request: Request) {
   }
   let body: { query?: unknown; sessionId?: unknown; context?: unknown };
   try {
-    body = JSON.parse(raw);
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return Response.json({ error: 'Expected a JSON object.' }, { status: 400 });
+    }
+    body = parsed;
   } catch {
     return Response.json({ error: 'Invalid JSON. Use structured questions only.' }, { status: 400 });
   }
@@ -57,12 +61,12 @@ export async function POST(request: Request) {
     const gate = await consumeAIRequest({ sessionId: typeof body.sessionId === 'string' ? body.sessionId.slice(0, 64) : undefined, ip, provider: config.provider, limits: config.limits });
     if (!gate.allowed) return Response.json({ error: 'Rate limit reached (' + gate.reason + '). Try again later.', scope: gate.scope || 'unknown' }, { status: 429, headers: { 'Retry-After': String(gate.retryAfterSeconds || 3600) } });
     const context: Record<string, unknown> =
-      body.context && typeof body.context === 'object' ? (body.context as Record<string, unknown>) : {};
+      body.context && typeof body.context === 'object' && !Array.isArray(body.context) ? (body.context as Record<string, unknown>) : {};
     const result = await answerQuery(body.query, context);
     return Response.json(result, { headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
   } catch (err) {
     // Server-side log only: the message of the error, never the question.
-    console.error('assistant generation failed:', err instanceof Error ? err.message : String(err));
+    console.error('assistant generation failed (sanitized)');
     return Response.json(
       { error: 'The assistant is temporarily unavailable. Please retry in a moment.' },
       { status: 500, headers: { 'Retry-After': '30' } }

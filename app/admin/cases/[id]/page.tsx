@@ -16,7 +16,9 @@ export default async function AdminCaseDetail({ params }: { params: Promise<{ id
   const user = await getAuthUser();
   if (!user) return <main className="login-page"><div className="panel login-panel"><h1>Case</h1><p>Sign in required. <Link href={`/login?next=/admin/cases/${id}`}>Sign in</Link></p></div></main>;
   const supabase = await getSupabaseServerClient();
-  const { data: roleRows } = await supabase!.from('role_assignments').select('role, revoked_at');
+  const {data:activeProfile}=await supabase!.from('profiles').select('active').eq('user_id',user.id).maybeSingle();
+  if(activeProfile?.active!==true) return <main className="login-page"><div className="panel login-panel"><div className="notice">Active authorized account required.</div></div></main>;
+  const { data: roleRows } = await supabase!.from('role_assignments').select('role, revoked_at').eq('user_id',user.id);
   if (!(roleRows || []).some((r: { role: string; revoked_at: string | null }) => r.role === 'admin' && !r.revoked_at)) {
     return <main className="login-page"><div className="panel login-panel"><h1>Case</h1><div className="notice">Administrator role required.</div></div></main>;
   }

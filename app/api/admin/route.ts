@@ -9,6 +9,7 @@
  * history is admin-only; nothing here is ever publicly cached.
  */
 import { NextRequest, NextResponse } from 'next/server';
+import { readWorkflowRequest, isUuid } from '@/lib/supabase/request-guard.mjs';
 import { getAuthUser, getSupabaseServerClient, supabaseConfigured } from '@/lib/supabase/server';
 
 async function requireAdmin(): Promise<{ ok: boolean }> {
@@ -19,7 +20,8 @@ async function requireAdmin(): Promise<{ ok: boolean }> {
     .from('role_assignments')
     .select('role, revoked_at')
     .eq('user_id', user.id);
-  const isAdmin = (data || []).some((r: { role: string; revoked_at: string | null }) => r.role === 'admin' && !r.revoked_at);
+  const {data:profile} = await supabase!.from('profiles').select('active').eq('user_id',user.id).maybeSingle();
+  const isAdmin = profile?.active === true && (data || []).some((r: { role: string; revoked_at: string | null }) => r.role === 'admin' && !r.revoked_at);
   return { ok: isAdmin };
 }
 
@@ -32,12 +34,13 @@ export async function GET() {
     return NextResponse.json({ error: 'Administrator access required.' }, { status: 403, headers: { 'Cache-Control': 'no-store' } });
   }
   const supabase = await getSupabaseServerClient();
-  const { data: cases } = await supabase!.from('cases').select('case_status');
-  const { data: audit } = await supabase!
+  const { data: cases,error:casesError } = await supabase!.from('cases').select('case_status');
+  const { data: audit,error:auditError } = await supabase!
     .from('audit_events')
     .select('event_type, actor_role, occurred_at, event_metadata, case_id')
     .order('occurred_at', { ascending: false })
     .range(0, 9);
+  if(casesError || auditError) return NextResponse.json({error:'Review overview unavailable.'},{status:503,headers:{'Cache-Control':'no-store'}});
   const counts: Record<string, number> = {};
   for (const row of cases || []) counts[row.case_status] = (counts[row.case_status] || 0) + 1;
   return NextResponse.json(
@@ -55,29 +58,23 @@ export async function POST(request: NextRequest) {
   if (!supabaseConfigured()) {
     return NextResponse.json({ error: 'Review workflows are not configured.' }, { status: 503 });
   }
-  const origin = request.headers.get('origin');
-  if (origin && new URL(origin).host !== request.headers.get('host')) {
-    return NextResponse.json({ error: 'Invalid origin.' }, { status: 403 });
-  }
+
   const guard = await requireAdmin();
   if (!guard.ok) {
     return NextResponse.json({ error: 'Administrator access required.' }, { status: 403, headers: { 'Cache-Control': 'no-store' } });
   }
-  let body: Record<string, unknown>;
-  try {
-    body = (await request.json()) as Record<string, unknown>;
-  } catch {
-    return NextResponse.json({ error: 'Invalid JSON body.' }, { status: 400 });
-  }
+  const parsed = await readWorkflowRequest(request);
+  if (!parsed.ok) return NextResponse.json({error:parsed.error},{status:parsed.status,headers:{'Cache-Control':'no-store'}});
+  const body: Record<string, unknown> = parsed.body;
   const caseId = typeof body.case_id === 'string' ? body.case_id : '';
-  if (!/^[0-9a-f-]{36}$/i.test(caseId)) {
+  if (!isUuid(caseId)) {
     return NextResponse.json({ error: 'A valid case reference is required.' }, { status: 400 });
   }
   const supabase = await getSupabaseServerClient();
 
   if (body.action === 'assign') {
     const reviewerId = typeof body.reviewer_id === 'string' ? body.reviewer_id : '';
-    if (!/^[0-9a-f-]{36}$/i.test(reviewerId)) {
+    if (!isUuid(reviewerId)) {
       return NextResponse.json({ error: 'A provisioned reviewer is required.' }, { status: 400 });
     }
     const priority = ['low', 'normal', 'high'].includes(String(body.priority)) ? String(body.priority) : 'normal';

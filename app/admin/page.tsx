@@ -41,7 +41,9 @@ export default async function AdminPage() {
     );
   }
   const supabase = await getSupabaseServerClient();
-  const { data: roles } = await supabase!.from('role_assignments').select('role, revoked_at');
+  const {data:activeProfile}=await supabase!.from('profiles').select('active').eq('user_id',user.id).maybeSingle();
+  if(activeProfile?.active!==true) return <main className="login-page"><div className="panel login-panel"><div className="notice">Active authorized account required.</div></div></main>;
+  const { data: roles } = await supabase!.from('role_assignments').select('role, revoked_at').eq('user_id',user.id);
   const isAdmin = (roles || []).some((r: { role: string; revoked_at: string | null }) => r.role === 'admin' && !r.revoked_at);
   if (!isAdmin) {
     return (

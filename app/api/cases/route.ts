@@ -11,6 +11,7 @@
  * reviewer IDs and statuses are never trusted.
  */
 import { NextRequest, NextResponse } from 'next/server';
+import { readWorkflowRequest } from '@/lib/supabase/request-guard.mjs';
 import { getAuthUser, getSupabaseServerClient, supabaseConfigured } from '@/lib/supabase/server';
 import { validateCasePayload } from '@/lib/supabase/authorization.mjs';
 import { evidenceIndex } from '@/lib/civic/engine.mjs';
@@ -23,23 +24,14 @@ export async function POST(request: NextRequest) {
     );
   }
   // Origin check for this state-changing request.
-  const origin = request.headers.get('origin');
-  if (origin && new URL(origin).host !== request.headers.get('host')) {
-    return NextResponse.json({ error: 'Invalid origin.' }, { status: 403 });
-  }
+
   const user = await getAuthUser();
   if (!user) {
     return NextResponse.json({ error: 'Sign in to submit a review case.' }, { status: 401, headers: { 'Cache-Control': 'no-store' } });
   }
-  const size = Number(request.headers.get('content-length') || 0);
-  if (size > 20000) return NextResponse.json({ error: 'Payload too large.' }, { status: 413 });
-
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: 'Invalid JSON body.' }, { status: 400 });
-  }
+  const parsed = await readWorkflowRequest(request);
+  if (!parsed.ok) return NextResponse.json({error:parsed.error},{status:parsed.status,headers:{'Cache-Control':'no-store'}});
+  const body = parsed.body;
   // Validate against the actual registry in the same call.
   const registry = new Set(evidenceIndex().map((c: { evidenceId: string }) => c.evidenceId));
   const validated = validateCasePayload(body, { registryIds: registry });
@@ -84,6 +76,7 @@ export async function GET() {
   const { data: cases, error } = await supabase!
     .from('cases')
     .select('public_reference, case_status, service, created_at')
+    .eq('owner_id',user.id)
     .order('created_at', { ascending: false })
     .limit(20);
   if (error) return NextResponse.json({ error: 'Cases could not be listed.' }, { status: 400 });

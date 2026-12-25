@@ -23,10 +23,14 @@ for(const [name,body,status] of [
  ['assistant offline answer',{query:'হারানো পাসপোর্টের জন্য কী কাগজ লাগবে?'},200],
  ['assistant gated uncertain',{query:'A bank statement for my passport'},200],
  ['assistant missing query',{},400],
+ ['assistant null JSON',null,400],
+ ['assistant array JSON',[],400],
+ ['assistant official fee',{query:'What is the official passport fee?'},200],
  ['assistant oversized body',{query:'x'.repeat(13000)},413],
 ]){const r=await A.POST(new Request('https://civicproof.test/api/assistant',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}));assert.equal(r.status,status,name);
  if(status===200){const result=await r.json();assert.ok(['offline','gated'].includes(result.mode),name+' mode labeled');
-  if(name==='assistant offline answer'){assert.ok(result.evidence.length>0,'evidence attached');assert.ok(result.claims.every(c=>c.validation==='valid'),'claims validated');}
+  if(name==='assistant offline answer'){assert.ok(result.evidence.length>0,'evidence attached');assert.equal(result.claims.length,0,'offline retrieval must not manufacture validated model claims');}
+  if(name==='assistant official fee'){assert.equal(result.gate,'published-fee-reference');assert.equal(result.claims.length,0);assert.ok(result.sourceLinks[0].url.includes('epassport.gov.bd'));}
   if(name==='assistant gated uncertain'){assert.equal(result.gate,'uncertain-query','gate reason recorded');assert.equal(result.claims.length,0,'no claims without evidence');}}
  console.log('PASS API:',name);}
 // Session rate limit: the 11th call with the same session id is refused.

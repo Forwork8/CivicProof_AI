@@ -59,7 +59,7 @@ const rec = (category, status, detail) => {
 
 async function strictLiveAssertions(query, label) {
   const after = modelCallCount();
-  const r = await answerQuery(query, {});
+  const r = await answerQuery(query, {}, { maxAttempts: Math.max(0, BUDGET - modelCallCount()) });
   const called = modelCallCount() > after;
   const checks = {
     genuineProviderRequest: called,
@@ -112,11 +112,11 @@ async function main() {
   const prevEnabled = process.env.AI_ENABLED;
   process.env.AI_ENABLED = 'false';
   const off = await answerQuery('হারানো পাসপোর্টের জন্য কী কাগজ লাগবে?', {});
-  process.env.AI_ENABLED = prevEnabled;
+  if (prevEnabled === undefined) delete process.env.AI_ENABLED; else process.env.AI_ENABLED = prevEnabled;
   const offOk = off.mode === 'offline'
     && /External model inference unavailable/.test(off.note || '')
-    && (off.claims || []).length > 0
-    && (off.claims || []).every((c) => c.validation === 'valid')
+    && (off.claims || []).length === 0
+    && (off.evidence || []).length > 0
     && modelCallCount() === before4;
   rec('OFFLINE-FALLBACK', offOk ? 'PASS' : 'FAIL',
     `mode=${off.mode} claims=${(off.claims || []).length} labeled=${/External model inference unavailable/.test(off.note || '')} modelCalls=${modelCallCount() - before4}`);

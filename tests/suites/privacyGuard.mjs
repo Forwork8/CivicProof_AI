@@ -150,9 +150,9 @@ export async function run(add) {
 
   // RL-07: honest scope labeling.
   resetLimitsForTest();
-  const localScope = await consumeBudget({ kind: 'llm', limits: { dailyBudget: 5 } });
   delete process.env.UPSTASH_REDIS_REST_URL;
   delete process.env.UPSTASH_REDIS_REST_TOKEN;
+  const localScope = await consumeBudget({ kind: 'llm', limits: { dailyBudget: 5 } });
   add('RL-07', 'distributed rate limiting', true,
     localScope.scope === 'per-instance' && !sharedStoreConfigured(),
     'without a shared store the scope is honestly labeled per-instance, never global');

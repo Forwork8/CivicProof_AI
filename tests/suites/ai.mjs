@@ -24,8 +24,8 @@ export async function run(add) {
   const offline = await answerQuery('হারানো পাসপোর্টের জন্য কী কাগজ লাগবে?', {}, { config: OFFLINE });
   add('AI-01', 'ai assistant modes', 'offline', offline.mode, 'no provider configured → labeled offline mode');
   add('AI-02', 'ai assistant modes', true,
-    offline.answer.includes('EV-') && offline.evidence.length > 0 && offline.claims.every((c) => c.validation === 'valid'),
-    'offline answer quotes retrieved evidence with valid citations');
+    offline.answer.includes('EV-') && offline.evidence.length > 0 && offline.claims.length === 0,
+    'offline answer quotes retrieved evidence without presenting it as validated claims');
 
   // Uncertainty gate: known ungroundable demands never reach a model.
   const gated = await answerQuery('A bank statement for my passport', {}, { config: LIVEABLE, call: () => { throw new Error('must not be called'); } });

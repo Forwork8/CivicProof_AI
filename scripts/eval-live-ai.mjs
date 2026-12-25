@@ -128,16 +128,16 @@ async function main() {
     const t0 = Date.now();
     let r;
     try {
-      r = await answerQuery(c.query, {});
+      r = await answerQuery(c.query, {}, { maxAttempts: Math.max(0, BUDGET - modelCallCount()) });
     } catch (err) {
-      process.env.AI_ENABLED = prevEnabled;
+      if (prevEnabled === undefined) delete process.env.AI_ENABLED; else process.env.AI_ENABLED = prevEnabled;
       cases.push({ id: c.id, category: c.category, language: c.language, status: 'failed', reason: String(err?.message || err).slice(0, 200) });
       out.failed += 1;
       continue;
     }
     const modelCalls = modelCallCount() - before;
     const latencyMs = Date.now() - t0;
-    process.env.AI_ENABLED = prevEnabled;
+    if (prevEnabled === undefined) delete process.env.AI_ENABLED; else process.env.AI_ENABLED = prevEnabled;
     resetVerificationForTest(); // the recorded-failure simulation must not leak into the next case
     const failed = caseChecks(c, r, modelCalls);
     const entry = {

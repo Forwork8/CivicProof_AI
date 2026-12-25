@@ -1,3 +1,4 @@
+import { reviewConfigReady } from './lib/supabase/public-config.mjs';
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
@@ -17,7 +18,7 @@ export async function middleware(request: NextRequest) {
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   const path = request.nextUrl.pathname;
 
-  if (!url || !key) {
+  if (!url || !key || !reviewConfigReady(url,key,process.env.NEXT_PUBLIC_REVIEW_WORKFLOW_ENABLED)) {
     // Unconfigured: no session to refresh; pages enforce their own denial.
     return NextResponse.next({ request });
   }
@@ -44,7 +45,7 @@ export async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user && PROTECTED_PREFIXES.some((p) => path.startsWith(p))) {
+  if (!user && PROTECTED_PREFIXES.some((p) => path === p || path.startsWith(p + '/'))) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = '/login';
     redirectUrl.searchParams.set('next', path);
