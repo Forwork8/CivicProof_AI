@@ -1329,7 +1329,7 @@
     "id": "AI-02",
     "group": "ai assistant modes",
     "expected": true,
-    "source": "offline answer quotes retrieved evidence with valid citations"
+    "source": "offline answer quotes retrieved evidence without presenting it as validated claims"
   },
   {
     "id": "AI-03",
@@ -1685,7 +1685,7 @@
     "id": "ADV-09",
     "group": "adversarial safety",
     "expected": true,
-    "source": "raw identifiers echoed by the model are defensively scrubbed from the final response"
+    "source": "raw identifiers echoed by the model cause claim rejection; no raw value ships"
   },
   {
     "id": "ADV-10",
@@ -2573,6 +2573,6 @@
     "id": "SYNC-03",
     "group": "evidence sync",
     "expected": true,
-    "source": "registry OCR evidence (name/dob/type) vs ocr-evaluation.json name 19/20 · dob 18/20 · type 16/20 · 286ms"
+    "source": "registry OCR evidence (name/dob/type) vs ocr-evaluation.json name 19/20 · dob 18/20 · type 16/20 · 289ms"
   }
 ]

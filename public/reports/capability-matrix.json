@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T17:32:41.897Z",
+  "generatedAt": "2026-12-25T16:48:58.012Z",
   "rule": "Implementation status, local tests, deployment configuration and runtime verification are SEPARATE fields; a single global \"implemented\" badge is forbidden.",
   "count": 14,
   "implemented": 13,

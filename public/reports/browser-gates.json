@@ -1,5 +1,5 @@
 {
-  "runDate": "2026-12-14T17:34:57.199Z",
+  "runDate": "2026-12-25T16:53:02.184Z",
   "tool": "Playwright (chromium headless; fake media device for the voice lifecycle) against the production build on http://127.0.0.1:3210",
   "viewports": [
     "1920x1080",
@@ -11,12 +11,12 @@
     "360x800"
   ],
   "browsers": [
-    "chromium 1200"
+    "chromium 1260"
   ],
   "sourceFingerprint": {
     "algorithm": "sha256",
-    "files": 152,
-    "digest": "76b843c955a4b696054e54fcbfc351f909670ad905689cab76246354612e7d3a",
+    "files": 165,
+    "digest": "40b85a304b62a93eb04a6181529a796804c956a3423085bc4aef3304b0918a3c",
     "scope": "app"
   },
   "total": 130,

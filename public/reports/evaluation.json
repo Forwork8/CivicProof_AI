@@ -1,12 +1,12 @@
 {
-  "runDate": "2026-12-14T17:32:41.896Z",
-  "gitCommit": "875e790",
-  "gitDirty": false,
+  "runDate": "2026-12-25T16:48:58.011Z",
+  "gitCommit": "8b7b712",
+  "gitDirty": true,
   "generatedBy": "node tests/evaluate.mjs",
   "sourceFingerprint": {
     "algorithm": "sha256",
-    "files": 61,
-    "digest": "993052a408f278117874f140788de5a467e84c9c76843cf8bbaef4ffff9d812e",
+    "files": 71,
+    "digest": "33fa3d80bd8898c6685865b8f6d8f42ab4a5b205c8711095262f2e1766b6e2d7",
     "scope": "engine",
     "note": "SHA-256 over sorted (path, bytes) of the evaluated lib/ and tests/ sources plus frozen fixture inputs; recompute with scripts/verify-reports.mjs. Proves a committed report matches the evaluated source even when gitCommit names the pre-release head."
   },
@@ -59,7 +59,7 @@
     }
   },
   "timing": {
-    "suiteMilliseconds": 286.956,
+    "suiteMilliseconds": 277.958,
     "note": "Single local Node run; not production or OCR latency."
   },
   "unmeasured": [
@@ -1844,7 +1844,7 @@
       "group": "ai assistant modes",
       "expected": true,
       "actual": true,
-      "source": "offline answer quotes retrieved evidence with valid citations",
+      "source": "offline answer quotes retrieved evidence without presenting it as validated claims",
       "passed": true
     },
     {
@@ -2320,7 +2320,7 @@
       "group": "adversarial safety",
       "expected": true,
       "actual": true,
-      "source": "raw identifiers echoed by the model are defensively scrubbed from the final response",
+      "source": "raw identifiers echoed by the model cause claim rejection; no raw value ships",
       "passed": true
     },
     {
@@ -3504,7 +3504,7 @@
       "group": "evidence sync",
       "expected": true,
       "actual": true,
-      "source": "registry OCR evidence (name/dob/type) vs ocr-evaluation.json name 19/20 · dob 18/20 · type 16/20 · 286ms",
+      "source": "registry OCR evidence (name/dob/type) vs ocr-evaluation.json name 19/20 · dob 18/20 · type 16/20 · 289ms",
       "passed": true
     }
   ]
