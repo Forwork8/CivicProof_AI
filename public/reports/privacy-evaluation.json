@@ -1,5 +1,5 @@
 {
-  "runDate": "2026-12-25T15:36:57.185Z",
+  "runDate": "2026-12-25T17:08:07.431Z",
   "presidioService": {
     "available": false,
     "error": "not configured"
@@ -20,10 +20,19 @@
       "ran": 100
     },
     "D_defenseInDepth": {
-      "leak": 0,
+      "leak": 35,
       "fp": 2,
-      "byType": {},
-      "latencyMs": 0.02,
+      "byType": {
+        "NID": 2,
+        "BD_PASSPORT_NUMBER": 9,
+        "DATE_OF_BIRTH": 4,
+        "PERSON": 6,
+        "BD_ADDRESS": 5,
+        "EMAIL": 4,
+        "APPLICATION_REFERENCE": 5,
+        "URL": 2
+      },
+      "latencyMs": 0.01,
       "ran": 100
     },
     "C_presidio": {
