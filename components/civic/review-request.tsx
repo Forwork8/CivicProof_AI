@@ -45,6 +45,7 @@ export default function ReviewRequest({
     setBusy(true);
     setError('');
     try {
+      if(typeof crypto==='undefined'||!crypto.randomUUID) throw new Error(t('Secure browser required to submit a case.','কেস জমা দিতে নিরাপদ ব্রাউজার প্রয়োজন।'));
       const res = await fetch('/api/cases', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -54,9 +55,7 @@ export default function ReviewRequest({
           idempotencyKeyRef.current ??
           (idempotencyKeyRef.current =
             'case-' +
-            (typeof crypto !== 'undefined' && crypto.randomUUID
-              ? crypto.randomUUID()
-              : new Date().toISOString())),
+            crypto.randomUUID()),
       }),
       });
       const data = (await res.json()) as { reference?: string; error?: string };

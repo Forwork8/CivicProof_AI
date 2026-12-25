@@ -9,6 +9,7 @@
  */
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { safeReviewNext } from '@/lib/supabase/public-config.mjs';
 import { getSupabaseBrowserClient, isSupabaseConfigured } from '@/lib/supabase/client';
 
 export default function LoginPage() {
@@ -16,27 +17,31 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
+  const [token,setToken] = useState('');
+  const [busy,setBusy] = useState(false);
+  const destination=()=>safeReviewNext(new URLSearchParams(window.location.search).get('next'));
 
   async function requestCode(e: React.FormEvent) {
     e.preventDefault();
     setError('');
     const supabase = getSupabaseBrowserClient();
     if (!supabase) return;
+    setBusy(true);
     const { error: err } = await supabase.auth.signInWithOtp({
       email,
-      options: { shouldCreateUser: false }, // no unrestricted self-registration
+      options: { shouldCreateUser: false, emailRedirectTo: window.location.origin + '/auth/callback?next=' + encodeURIComponent(destination()) }, // no unrestricted self-registration
     });
-    if (err) {
-      setError(
-        err.message === 'Email not found'
-          ? 'This email is not an authorized account. Ask the team to provision one.'
-          : 'Sign-in could not start. Please try again.'
-      );
-      return;
-    }
+    setBusy(false);
+    if (err) { setError('Sign-in could not start. Use an authorized account and try again.'); return; }
     setSent(true);
   }
 
+  async function verifyCode(e:React.FormEvent){
+    e.preventDefault();setError('');const supabase=getSupabaseBrowserClient();if(!supabase)return;
+    setBusy(true);
+    try{const {error}=await supabase.auth.verifyOtp({email,token:token.trim(),type:'email'});if(error)throw error;window.location.assign(destination());}
+    catch{setError('Invalid or expired sign-in code. Request another code.');}finally{setBusy(false);}
+  }
   return (
     <main className="login-page">
       <div className="panel login-panel">
@@ -47,15 +52,19 @@ export default function LoginPage() {
         </p>
         {!configured ? (
           <div className="notice">
-            <strong>Not configured.</strong> This deployment has no Supabase credentials, so
+            <strong>Not configured.</strong> This deployment has not enabled a configured review workflow, so
             authenticated review workflows are disabled. The public synthetic demonstration continues
             without any database. This is stated honestly — there is no demo login and no mock
             dashboard here.
           </div>
         ) : sent ? (
           <div className="notice">
-            Check <strong>{email}</strong> for a one-time sign-in code. The code expires shortly and
-            can only be used once.
+            Check <strong>{email}</strong> for the sign-in link or one-time code.
+            <form onSubmit={verifyCode} className="form-content">
+              <label>One-time code<input inputMode="numeric" autoComplete="one-time-code" value={token} onChange={e=>setToken(e.target.value)} maxLength={10} required /></label>
+              <button className="button primary" type="submit" disabled={busy || token.trim().length<6}>Verify code</button>
+            </form>
+            <button className="button" onClick={()=>{setSent(false);setToken('');}}>Use another email or resend</button>
           </div>
         ) : (
           <form onSubmit={requestCode} className="form-content">
@@ -70,7 +79,7 @@ export default function LoginPage() {
                 placeholder="you@example.org"
               />
             </label>
-            <button className="button primary" type="submit" disabled={!email.includes('@')}>
+            <button className="button primary" type="submit" disabled={busy || !email.includes('@')}>
               Send one-time code
             </button>
           </form>

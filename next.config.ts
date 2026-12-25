@@ -1,6 +1,14 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async headers() {
+    return [{source:"/:path*",headers:[
+      {key:"X-Content-Type-Options",value:"nosniff"},
+      {key:"X-Frame-Options",value:"DENY"},
+      {key:"Referrer-Policy",value:"no-referrer"},
+      {key:"Permissions-Policy",value:"camera=(), geolocation=(), microphone=(self)"},
+    ]}];
+  },
   env: {
     // Expose the deploying Git commit (provided by Vercel at build time) as
     // non-sensitive public release metadata. No secrets belong here.

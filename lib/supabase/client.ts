@@ -7,13 +7,14 @@
  * UI displays an honest "not configured" state — no mock client, no fake
  * login, no invented case history.
  */
+import { reviewConfigReady } from './public-config.mjs';
 import { createBrowserClient } from '@supabase/ssr';
 
 const URL = () => process.env.NEXT_PUBLIC_SUPABASE_URL || '';
 const PUBLISHABLE_KEY = () => process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || '';
 
 export function isSupabaseConfigured(): boolean {
-  return Boolean(URL() && PUBLISHABLE_KEY());
+  return reviewConfigReady(URL(),PUBLISHABLE_KEY(),process.env.NEXT_PUBLIC_REVIEW_WORKFLOW_ENABLED);
 }
 
 export type SupabaseBrowserClient = ReturnType<typeof createBrowserClient>;

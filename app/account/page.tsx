@@ -102,15 +102,16 @@ export default async function AccountPage() {
   // never internal findings or other citizens' data.
   const { data: myCases } = await supabase!
     .from('cases')
-    .select('public_reference, case_status, service, created_at, review_opinions(review_outcome, opinion_text, created_at, supersedes_opinion_id)')
+    .select('public_reference, case_status, service, created_at, review_opinions(id, review_outcome, created_at, supersedes_opinion_id)')
+    .eq('owner_id',user.id)
     .order('created_at', { ascending: false })
     .limit(10);
 
   const cases = (myCases || []).map((c) => {
-    const opinions = (c.review_opinions || []) as Array<{ review_outcome: string; created_at: string; supersedes_opinion_id: string | null }>;
+    const opinions = (c.review_opinions || []) as Array<{ id:string; review_outcome: string; created_at: string; supersedes_opinion_id: string | null }>;
     // The CURRENT opinion is the latest one that no later opinion supersedes.
     const superseded = new Set(opinions.filter((o) => o.supersedes_opinion_id).map((o) => o.supersedes_opinion_id));
-    const current = opinions.filter((o) => !superseded.has(o.created_at)).slice(-1)[0] || null;
+    const current = opinions.filter((o) => !superseded.has(o.id)).sort((a,b)=>b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id))[0] || null;
     return { ...c, currentOutcome: current };
   });
 

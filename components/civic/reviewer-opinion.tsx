@@ -102,7 +102,7 @@ export default function ReviewerOpinion({ caseId, started, existingOpinions }: {
           call('opinion', {
             outcome,
             opinion,
-            evidence_refs: evidence.split(',').map((s) => s.trim()).filter((s) => /^EV-[A-Z]\d{2}$/.test(s)),
+            evidence_refs: evidence.split(',').map((s) => s.trim()).filter(Boolean),
             limitations,
             ...(supersedes ? { supersedes_opinion_id: supersedes } : {}),
           })

@@ -9,7 +9,7 @@ import ReviewerOpinion from '@/components/civic/reviewer-opinion';
 
 export const dynamic = 'force-dynamic';
 
-export default async function ReviewPage() {
+export default async function ReviewPage({searchParams}:{searchParams:Promise<{case?:string}>}) {
   if (!supabaseConfigured()) {
     return (
       <main className="login-page">
@@ -41,7 +41,9 @@ export default async function ReviewPage() {
     );
   }
   const supabase = await getSupabaseServerClient();
-  const { data: roles } = await supabase!.from('role_assignments').select('role, revoked_at');
+  const {data:activeProfile}=await supabase!.from('profiles').select('active').eq('user_id',user.id).maybeSingle();
+  if(activeProfile?.active!==true) return <main className="login-page"><div className="panel login-panel"><div className="notice">Active authorized account required.</div></div></main>;
+  const { data: roles } = await supabase!.from('role_assignments').select('role, revoked_at').eq('user_id',user.id);
   const isReviewer = (roles || []).some((r: { role: string; revoked_at: string | null }) => r.role === 'reviewer' && !r.revoked_at);
   if (!isReviewer) {
     return (
@@ -64,13 +66,15 @@ export default async function ReviewPage() {
     .select('id, case_id, review_reason, priority, status, requested_at, cases!inner(public_reference, case_status)')
     .eq('assigned_reviewer_id', user.id)
     .in('status', ['ASSIGNED', 'STARTED'])
+    .in('cases.case_status',['SUBMITTED','IN_REVIEW','REVIEWED','NEEDS_MORE_INFORMATION'])
     .order('requested_at')
     .limit(20);
 
   // Detail for the first assigned case (scoped reads; RLS guarantees scope).
   let first: { caseId: string; findings: unknown[]; opinions: { id: string; outcome: string }[]; started: boolean } | null = null;
   if (queue && queue.length > 0) {
-    const entry = queue[0] as { case_id: string; status: string };
+    const requested=(await searchParams).case;
+    const entry = (queue.find(q=>q.case_id===requested)||queue[0]) as { case_id: string; status: string };
     const { data: findings } = await supabase!.from('case_findings').select('*').eq('case_id', entry.case_id).order('created_at');
     const { data: opinions } = await supabase!.from('review_opinions').select('id, review_outcome').eq('case_id', entry.case_id).order('created_at');
     first = {
@@ -103,13 +107,13 @@ export default async function ReviewPage() {
                 </tr>
               </thead>
               <tbody>
-                {queue.map((r: { id: string; case_id: string; review_reason: string; priority: string; status: string; cases: { public_reference: string; case_status: string }[] }) => (
+                {queue.map((r: { id: string; case_id: string; review_reason: string; priority: string; status: string; cases: { public_reference: string; case_status: string } | { public_reference: string; case_status: string }[] }) => (
                   <tr key={r.id}>
-                    <td>{r.cases[0]?.public_reference}</td>
+                    <td><Link href={'/review?case='+encodeURIComponent(r.case_id)}>{(Array.isArray(r.cases)?r.cases[0]:r.cases)?.public_reference || 'Open case'}</Link></td>
                     <td>{r.review_reason}</td>
                     <td>{r.priority}</td>
                     <td>{r.status}</td>
-                    <td>{r.cases[0]?.case_status}</td>
+                    <td>{(Array.isArray(r.cases)?r.cases[0]:r.cases)?.case_status}</td>
                   </tr>
                 ))}
               </tbody>

@@ -10,13 +10,14 @@
  * persistence (honest disabled state, Phase 3.1).
  */
 import { cookies } from 'next/headers';
+import { reviewConfigReady } from './public-config.mjs';
 import { createServerClient } from '@supabase/ssr';
 
 const URL = () => process.env.NEXT_PUBLIC_SUPABASE_URL || '';
 const PUBLISHABLE_KEY = () => process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || '';
 
 export function supabaseConfigured(): boolean {
-  return Boolean(URL() && PUBLISHABLE_KEY());
+  return reviewConfigReady(URL(),PUBLISHABLE_KEY(),process.env.NEXT_PUBLIC_REVIEW_WORKFLOW_ENABLED);
 }
 
 // The @supabase/ssr generic surface is intentionally loose here; the client

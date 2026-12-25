@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { reviewConfigReady, safeReviewNext } from '@/lib/supabase/public-config.mjs';
 import { createServerClient } from '@supabase/ssr';
 
 /**
@@ -12,16 +13,6 @@ import { createServerClient } from '@supabase/ssr';
  * (official @supabase/ssr route-handler pattern), so the session genuinely
  * reaches the browser and survives refresh/direct navigation.
  */
-function safeInternalPath(value: string | null): string | null {
-  if (!value) return null;
-  // Only same-origin absolute paths; reject protocol-relative "//host",
-  // backslash tricks, control characters and oversized values.
-  if (!value.startsWith('/') || value.startsWith('//') || value.includes('\\')) return null;
-  if (value.length > 200) return null;
-  if (/[\u0000-\u001f\u007f]/.test(value)) return null;
-  return value;
-}
-
 export async function GET(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -30,7 +21,7 @@ export async function GET(request: NextRequest) {
   const oauthError = searchParams.get('error_description');
   const next = searchParams.get('next') ?? '/account';
 
-  if (!url || !key) {
+  if (!url || !key || !reviewConfigReady(url,key,process.env.NEXT_PUBLIC_REVIEW_WORKFLOW_ENABLED)) {
     return NextResponse.redirect(origin + '/login?error=unconfigured');
   }
   if (oauthError) {
@@ -61,7 +52,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(origin + '/login?error=invalid_code');
   }
 
-  const destination = safeInternalPath(next) ?? '/account';
+  const destination = safeReviewNext(next);
   const response = NextResponse.redirect(origin + destination);
   for (const { name, value, options } of cookiesToSet) {
     response.cookies.set(name, value, options);
