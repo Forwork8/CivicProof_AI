@@ -182,6 +182,7 @@ type AssistantResult = {
   rejectedClaims?: { reason: string; detail?: string; evidenceIds?: string[] }[];
   evidence: AssistantEvidence[];
   clarificationQuestions: string[];
+  sourceLinks?: { title: string; bn: string; url: string }[];
   language: string;
   confidence: string;
   engineStatus?: string;
@@ -755,7 +756,6 @@ export default function CivicApp() {
       if (!res.ok) throw new Error('sample unavailable');
       const blob = await res.blob();
       const file = new File([blob], 'synthetic-' + kind + '.png', { type: blob.type || 'image/png' });
-      setTextOrigin((o) => ({ ...o, [kind]: 'ocr' }));
       await recognize(file, kind);
     } catch {
       setError(
@@ -773,6 +773,9 @@ export default function CivicApp() {
     text: string,
     opts: { method: DocMeta['method']; words?: Array<{ text: string; confidence: number }>; page?: number; pages?: number; qualityIssues?: string[] }
   ) {
+    if (!/\bSYNTHETIC\b/i.test(text) || text.length > 40000) {
+      throw new Error(t('Only watermarked fictional documents under 40,000 characters are accepted. Use the included sample.', 'শুধু ৪০,০০০ অক্ষরের কম ওয়াটারমার্কযুক্ত কাল্পনিক নথি গ্রহণযোগ্য। নমুনা ব্যবহার করুন।'));
+    }
     const structured = extractTyped(text, { extractionMethod: opts.method, words: opts.words, page: opts.page } as never);
     const classification = classifyDocument(text, { uploadSlot: kind });
     const docType = classification.documentType === 'UNKNOWN' ? 'UNKNOWN' : classification.documentType;
@@ -853,6 +856,9 @@ export default function CivicApp() {
     try {
       const bytes = new Uint8Array(await file.slice(0, 8).arrayBuffer());
       if (!stillCurrent()) return;
+      // Reject invalid MIME, signature and compressed size before decoding.
+      const preflight = validateFileInput({ mime: file.type, size: file.size, bytes });
+      if (!preflight.ok) throw new Error(preflight.error || 'File rejected by validation.');
       let dimensions: { width: number; height: number } | undefined;
       let qualityIssues: string[] = [];
       if (file.type === 'image/png' || file.type === 'image/jpeg') {
@@ -1328,10 +1334,11 @@ export default function CivicApp() {
                   </div>
                   <p className="microcopy">
                     {t(
-                      'One click, no login needed: the guided demo loads Amina Rahman\u2019s synthetic NID and passport, runs real OCR in your browser, shows the one-letter name discrepancy, retrieves the official evidence and drafts a clarification.',
-                      'এক ক্লিকে, লগইন ছাড়াই: গাইডেড ডেমো Amina Rahman-এর কাল্পনিক NID ও পাসপোর্ট লোড করে, ব্রাউজারেই আসল OCR চালায়, নামের এক-অক্ষরের অমিল দেখায়, সরকারি প্রমাণ খুঁজে আনে এবং একটি স্পষ্টীকরণ-খসড়া তৈরি করে।'
+                      'The guided demo preloads typed fictional documents. Use the separate Live OCR button to extract the sample images, confirm fields, then compare and inspect evidence.',
+                      'গাইডেড ডেমো টাইপ করা কাল্পনিক তথ্য লোড করে। নমুনা ছবিতে আসল OCR চালাতে আলাদা বোতাম চাপুন, তথ্য নিশ্চিত করে তুলনা ও প্রমাণ দেখুন।'
                     )}
                   </p>
+                  <div className="button-row"><a className="button secondary" href="/transparency">{t('Public service transparency', 'সরকারি সেবার স্বচ্ছতা')} <ArrowUpRight size={16} /></a></div>
                   <div className="hero-foot">
                     <LockKeyhole size={13} />
                     {t(
@@ -1726,15 +1733,15 @@ export default function CivicApp() {
                       {compareDocuments(
                         {
                           fields: {
-                            name: { value: state.fields.nid.name, confirmed: true, candidates: [] },
-                            dob: { value: state.fields.nid.dob, confirmed: true, candidates: [] },
+                            name: { value: state.fields.nid.name || null, confirmed: true, candidates: [] },
+                            dob: { value: state.fields.nid.dob || null, confirmed: true, candidates: [] },
                           },
                           confirmed: true,
                         },
                         {
                           fields: {
-                            name: { value: state.fields.passport.name, confirmed: true, candidates: [] },
-                            dob: { value: state.fields.passport.dob, confirmed: true, candidates: [] },
+                            name: { value: state.fields.passport.name || null, confirmed: true, candidates: [] },
+                            dob: { value: state.fields.passport.dob || null, confirmed: true, candidates: [] },
                           },
                           confirmed: true,
                         }
@@ -1753,15 +1760,15 @@ export default function CivicApp() {
                 compareDocuments(
                   {
                     fields: {
-                      name: { value: state.fields.nid.name, confirmed: true, candidates: [] },
-                      dob: { value: state.fields.nid.dob, confirmed: true, candidates: [] },
+                      name: { value: state.fields.nid.name || null, confirmed: true, candidates: [] },
+                      dob: { value: state.fields.nid.dob || null, confirmed: true, candidates: [] },
                     },
                     confirmed: true,
                   },
                   {
                     fields: {
-                      name: { value: state.fields.passport.name, confirmed: true, candidates: [] },
-                      dob: { value: state.fields.passport.dob, confirmed: true, candidates: [] },
+                      name: { value: state.fields.passport.name || null, confirmed: true, candidates: [] },
+                      dob: { value: state.fields.passport.dob || null, confirmed: true, candidates: [] },
                     },
                     confirmed: true,
                   }
@@ -1769,8 +1776,14 @@ export default function CivicApp() {
               ) && (
                 <ReviewRequest
                   findings={[
-                    { type: 'NAME_COMPARISON', status: state.fields.nid.name && state.fields.passport.name && state.fields.nid.name !== state.fields.passport.name ? 'DISCREPANCY' : 'CONSISTENT', confirmed: true },
-                    { type: 'DOB_COMPARISON', status: state.fields.nid.dob && state.fields.passport.dob ? (state.fields.nid.dob === state.fields.passport.dob ? 'CONSISTENT' : 'DISCREPANCY') : 'MISSING', confirmed: true },
+                    ...(['name', 'dob'] as const).map(field => ({
+                      type: field === 'name' ? 'NAME_COMPARISON' : 'DOB_COMPARISON',
+                      status: compareDocuments(
+                        { fields: { name: {value: state.fields.nid.name || null, confirmed: true, candidates: []}, dob: {value: state.fields.nid.dob || null, confirmed: true, candidates: []} }, confirmed: true },
+                        { fields: { name: {value: state.fields.passport.name || null, confirmed: true, candidates: []}, dob: {value: state.fields.passport.dob || null, confirmed: true, candidates: []} }, confirmed: true }
+                      ).fields[field].state,
+                      confirmed: true,
+                    })),
                   ]}
                   evidenceIds={(assistantResult?.evidence || []).map((e) => e.evidenceId).slice(0, 5)}
                   lang={lang}
@@ -2079,6 +2092,7 @@ export default function CivicApp() {
                     </p>
                     <p style={{ whiteSpace: 'pre-wrap' }}>{assistantResult.answer}</p>
                     {assistantResult.note && <p className="microcopy">{assistantResult.note}</p>}
+                    {!!assistantResult.sourceLinks?.length && <ul>{assistantResult.sourceLinks.map(link => <li key={link.url}><a href={link.url} target="_blank" rel="noopener noreferrer">{t(link.title, link.bn)}</a></li>)}</ul>}
                     {assistantResult.subFindings && assistantResult.subFindings.length > 0 && (
                       <div>
                         <h4>{t('Per-part findings', 'প্রতি অংশের ফলাফল')}</h4>
@@ -2105,7 +2119,7 @@ export default function CivicApp() {
                         {assistantResult.rejectedClaims.map((r) => r.reason).join(', ')}
                       </p>
                     )}
-                    {assistantResult.claims.length > 0 && (
+                    {assistantResult.mode === 'live' && assistantResult.claims.length > 0 && (
                       <div>
                         <h4>{t('Validated claims', 'যাচাইকৃত দাবি')}</h4>
                         {assistantResult.claims.map((c, i) => (
