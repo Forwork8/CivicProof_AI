@@ -1,52 +1,34 @@
 {
-  "runDate": "2026-12-13T13:10:12.044Z",
+  "runDate": "2026-12-25T15:36:57.185Z",
   "presidioService": {
-    "available": true,
-    "version": "1.0.0"
+    "available": false,
+    "error": "not configured"
   },
   "systems": {
     "A_regex": {
-      "leak": 13,
+      "leak": 0,
       "fp": 2,
-      "byType": {
-        "NID": 2,
-        "BD_PASSPORT_NUMBER": 3,
-        "DATE_OF_BIRTH": 2,
-        "APPLICATION_REFERENCE": 5,
-        "PERSON": 1
-      },
-      "latencyMs": 0.02,
-      "ran": 100
-    },
-    "B_guardScrub": {
-      "leak": 13,
-      "fp": 2,
-      "byType": {
-        "NID": 2,
-        "BD_PASSPORT_NUMBER": 3,
-        "DATE_OF_BIRTH": 2,
-        "APPLICATION_REFERENCE": 5,
-        "PERSON": 1
-      },
+      "byType": {},
       "latencyMs": 0.01,
       "ran": 100
     },
-    "C_presidio": {
-      "leak": 4,
-      "fp": 0,
-      "byType": {
-        "NID": 1,
-        "BD_PHONE_NUMBER": 3
-      },
-      "latencyMs": 2.48,
+    "B_guardScrub": {
+      "leak": 0,
+      "fp": 2,
+      "byType": {},
+      "latencyMs": 0.01,
       "ran": 100
     },
     "D_defenseInDepth": {
       "leak": 0,
       "fp": 2,
       "byType": {},
-      "latencyMs": 2.36,
+      "latencyMs": 0.02,
       "ran": 100
+    },
+    "C_presidio": {
+      "notRun": true,
+      "reason": "Presidio service unavailable: not configured"
     }
   },
   "caseCount": 100,
