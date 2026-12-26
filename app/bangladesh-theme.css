@@ -461,3 +461,31 @@ html[lang=bn] .app-shell .hero h2 {
   .app-shell .main .panel,.login-page .login-panel {background:white;box-shadow:none}
   .app-shell .main .panel-title {background:none}
 }
+
+/* Keep the small reference actions legible and easy to use on touch screens.
+ * Decorative styling only: download URLs, labels and handlers remain unchanged. */
+.app-shell .main .sample-downloads {
+  flex-wrap:wrap;gap:8px;font-size:12px;line-height:1.5;color:#526357;
+}
+.app-shell .main .sample-downloads :is(a,button) {
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  min-height:36px;padding:6px 10px;font-size:12px;font-weight:600;
+  color:#28513b;background:#fffefa;border:1px solid #d8dfcd;border-radius:7px;
+  text-decoration:none;
+}
+.app-shell .main .example-chips button {
+  min-height:36px;padding:7px 11px;font-size:12px;line-height:1.4;
+  color:#315842;background:#f1f4ea;border:1px solid #d8dfcd;border-radius:8px;
+}
+.app-shell .main .sample-downloads :is(a,button):hover,
+.app-shell .main .example-chips button:not(:disabled):hover {
+  color:#174b3d;background:#e9efe1;border-color:#9bb391;
+}
+.app-shell .main :is(input,textarea)::placeholder,
+.login-page .login-panel :is(input,textarea)::placeholder {
+  color:#647369;opacity:1;
+}
+@media (max-width:760px) {
+  .app-shell .main .sample-downloads :is(a,button),
+  .app-shell .main .example-chips button {min-height:44px}
+}
