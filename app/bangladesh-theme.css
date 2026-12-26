@@ -339,3 +339,30 @@ html[lang=bn] .app-shell .hero h2 {
   .app-shell .judge-links .button {min-height:44px;flex:1 1 135px;justify-content:center;white-space:normal;text-align:center}
   .app-shell .hero .button {min-height:44px}
 }
+
+/* Bangladesh editorial edition. One continuous landscape replaces the framed
+ * portrait on desktop. The illustration is decorative; no workflow changes. */
+.app-shell .hero {
+  --civic-story-art: url('/images/civicproof-national-story.webp');
+  background-color:#fbf4e6;
+  border-color:#e2d4bd;
+  border-radius:18px;
+  overflow:hidden;
+}
+.app-shell .hero .badge.green {background:#e8eddb;border-color:#cdd7be;color:#214c36}
+.app-shell .hero h2 {font-weight:750;color:#113f32}
+.app-shell .hero h2 span {color:#a64231}
+.app-shell .hero .proof-illustration {background-color:#f1e5cf;border:0;box-shadow:none;background-image:var(--civic-story-art);background-position:right center;background-size:cover;border-radius:12px}
+.app-shell .hero .proof-illustration::after {display:none}
+.app-shell .hero .proof-sheet {display:none}
+@media(min-width:1001px){
+  .app-shell .hero {grid-template-columns:minmax(0,1.03fr) minmax(0,.97fr);gap:10px;background-image:linear-gradient(90deg,#fcf7ed 0%,#fcf7ed 30%,rgba(252,247,237,.97) 39%,rgba(252,247,237,.88) 46%,rgba(252,247,237,.16) 62%,transparent 76%),var(--civic-story-art);background-position:center,right center;background-size:cover,cover;background-repeat:no-repeat}
+  .app-shell .hero .proof-illustration {background:none;min-height:290px;pointer-events:none;animation:none}
+  .app-shell .hero-copy {z-index:2}
+  .app-shell .hero::before {z-index:2;height:10px}
+}
+@media(max-width:1000px){
+  .app-shell .hero {background-image:linear-gradient(145deg,#fcf7ed,#f0e1ca)}
+  .app-shell .hero .proof-illustration {height:240px;min-height:0; background-size:cover;background-position:right center}
+}
+@media(max-width:520px){.app-shell .hero .proof-illustration{height:185px;border-radius:10px}}
