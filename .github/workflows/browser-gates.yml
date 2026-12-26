@@ -1,7 +1,7 @@
 name: Browser release gates
 on:
   push:
-    branches: [fix/event-provider-ui-20261226, main]
+    branches: [fix/event-provider-ui-20261226, main, 'design/**']
   workflow_dispatch:
 permissions:
   contents: read
