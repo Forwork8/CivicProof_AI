@@ -1,0 +1,294 @@
+/* CivicProof AI · Bangladesh-inspired visual layer.
+ * Presentation only: existing component tree, navigation, handlers, state,
+ * synthetic warnings, and API contracts are unchanged. */
+.app-shell {
+  --civic-ivory: #fcfaf4;
+  --civic-paper: #f7f3e9;
+  --civic-evergreen: #174b3d;
+  --civic-forest: #0c382c;
+  --civic-terracotta: #b84c37;
+  --civic-gold: #d6a65d;
+  --civic-thread: #e4dccc;
+  background: var(--civic-ivory);
+}
+.app-shell .sidebar {
+  background: #fffdf8;
+  border-right-color: var(--civic-thread);
+}
+.app-shell .brand-mark {
+  color: #fff;
+  background: var(--civic-evergreen);
+  border-radius: 10px 10px 10px 3px;
+  box-shadow: inset 0 -4px 0 var(--civic-terracotta);
+}
+.app-shell .ai-word {color: #527363}
+.app-shell .workspace {background: #f7f3e8; border-color: #e8dfca}
+.app-shell .workspace-icon {background: #e4ecdc; color: #295b45}
+.app-shell .nav-item:hover {background: #f3efe3}
+.app-shell .nav-item.active {
+  background: #e4eddf;
+  color: #174b3d;
+  box-shadow: inset 3px 0 0 #247956;
+}
+.app-shell .nav-item.active svg {color: #174b3d}
+.app-shell .profile {background: #fffdf8; border-color: var(--civic-thread)}
+.app-shell .topbar {
+  background: #fffdf8;
+  border-bottom-color: var(--civic-thread);
+  border-top: 3px solid var(--civic-evergreen);
+}
+.app-shell .language-button {background: transparent}
+.app-shell .service-pill {background: #fffdf8; border-color: var(--civic-thread)}
+.app-shell .page-heading h1 {color: var(--civic-forest)}
+.app-shell .page-heading .eyebrow {color: #37664c; font-weight: 700}
+
+/* The hero exists only on the citizen overview. Its original controls remain
+ * in the same positions in the DOM, preserving keyboard and test behavior. */
+.app-shell .hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, .94fr);
+  gap: clamp(18px, 2.6vw, 36px);
+  align-items: stretch;
+  position: relative;
+  isolation: isolate;
+  min-height: 410px;
+  padding: clamp(24px, 3vw, 44px);
+  padding-bottom: clamp(38px, 4vw, 56px);
+  border: 1px solid #e0d6bf;
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse at 0 0, #fffdf8 0%, transparent 60%),
+    linear-gradient(135deg, #f7f0dd 0%, #efe8d4 100%);
+  box-shadow: 0 12px 32px rgba(45, 53, 32, .055);
+}
+.app-shell .hero::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: auto 0 0;
+  height: 17px;
+  pointer-events: none;
+  background-color: #eedfc2;
+  background-image:
+    linear-gradient(90deg, #185741 0 10%, transparent 10% 90%, #185741 90% 100%),
+    repeating-linear-gradient(45deg, transparent 0 6px, #b84c37 6px 8px, transparent 8px 14px),
+    repeating-linear-gradient(-45deg, transparent 0 6px, #185741 6px 8px, transparent 8px 14px);
+  background-size: 36px 100%, 22px 22px, 22px 22px;
+  opacity: .8;
+}
+.app-shell .hero-copy {
+  min-width: 0;
+  max-width: none;
+  align-self: center;
+  z-index: 1;
+  animation: civic-copy-enter .55s ease-out both;
+}
+.app-shell .hero .badge.green {
+  font-size: 10px;
+  letter-spacing: .06em;
+  color: #21533f;
+  background: #ecf1e4;
+  border: 1px solid #d2ddc6;
+  border-radius: 999px;
+  padding: 5px 11px;
+}
+.app-shell .hero h2 {
+  margin: 18px 0 14px;
+  font-size: clamp(32px, 3.25vw, 58px);
+  line-height: 1.13;
+  letter-spacing: -.045em;
+  font-weight: 700;
+  color: var(--civic-forest);
+  overflow-wrap: anywhere;
+}
+html[lang=bn] .app-shell .hero h2 {
+  font-size: clamp(32px, 3.1vw, 53px);
+  line-height: 1.35;
+  letter-spacing: -.025em;
+}
+.app-shell .hero h2 span {color: var(--civic-terracotta)}
+.app-shell .hero-copy > p {
+  max-width: 42ch;
+  color: #3d5144;
+  font-size: 14px;
+  line-height: 1.75;
+}
+.app-shell .hero .button-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+.app-shell .hero .button {
+  min-height: 46px;
+  padding: 12px 15px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 650;
+  text-align: left;
+  transition: background .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.app-shell .hero .button.primary {
+  background: var(--civic-evergreen);
+  border-color: var(--civic-evergreen);
+  box-shadow: 0 4px 12px #174b3d25;
+}
+.app-shell .hero .button.primary:hover {background: var(--civic-forest)}
+.app-shell .hero .button.secondary {background: #fffdf6; border-color: #d9cfb8; color: #254b3b}
+.app-shell .hero .button.secondary:hover {background: #f8f5e9}
+.app-shell .hero .button:focus-visible {outline-color: #a44432}
+@media (hover:hover) {
+  .app-shell .hero .button:hover {transform: translateY(-2px)}
+}
+.app-shell .hero .microcopy {margin-top: 14px; max-width: 52ch}
+.app-shell .hero-foot {
+  margin-top: 18px;
+  font-size: 11px;
+  color: #4e5949;
+  align-items: flex-start;
+  line-height: 1.65;
+}
+.app-shell .hero-foot svg {margin-top: 2px}
+
+/* Original generated editorial art; no face or document belongs to a real
+ * case. The proof card is decorative, not an engine output. */
+.app-shell .hero .proof-illustration {
+  display: flex;
+  width: auto;
+  min-width: 0;
+  min-height: 340px;
+  height: 100%;
+  align-self: stretch;
+  align-items: flex-end;
+  justify-content: flex-start;
+  margin: 0;
+  padding: 20px;
+  transform: none;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid #b6bca3;
+  border-radius: 180px 180px 14px 14px;
+  background-color: #567354;
+  background-image: linear-gradient(180deg, transparent 40%, rgba(15, 48, 33, .4) 100%), url('/images/civicproof-bangladesh-hero.webp');
+  background-size: cover;
+  background-position: 58% 40%;
+  animation: civic-image-enter .75s ease-out both;
+}
+.app-shell .hero .proof-illustration::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 7px;
+  border: 1px solid #fff8e85c;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.app-shell .hero .orbit {display: none}
+.app-shell .hero .proof-sheet.back {display: none}
+.app-shell .hero .proof-sheet {
+  width: min(100%, 255px);
+  padding: 13px 14px 0;
+  position: relative;
+  z-index: 1;
+  border-color: #c8d5bd;
+  border-radius: 10px;
+  background: #fffef5f5;
+  box-shadow: 0 10px 28px #092c2450;
+  transform: rotate(-2deg);
+  animation: civic-card-enter .7s ease-out .12s backwards;
+}
+.app-shell .hero .sheet-lines {margin: 11px 0; gap: 4px}
+.app-shell .hero .sheet-lines i {height: 4px}
+.app-shell .hero .sheet-label {font-size: 8px; color: #365746}
+.app-shell .hero .sheet-label small {font-size: 7px; color: #52664f}
+.app-shell .hero .sheet-check {gap: 6px; margin: 8px 0; color: #357750}
+.app-shell .hero .sheet-check span {font-size: 9px; color: #3e5945}
+.app-shell .hero .sheet-bottom {margin-top: 9px; padding: 10px 0; color: #52664f;font-size: 7px}
+.app-shell .hero .floating-proof {display: none}
+
+/* Dashboard section refinements retain actual values and controls. */
+.app-shell .hero ~ .stats .stat,
+.app-shell .hero ~ .dashboard-grid > .panel {
+  background: #fffdf8;
+  border-color: #e6dfce;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px #39371c06;
+}
+.app-shell .hero ~ .stats .stat {border-top: 3px solid #dbe6cf}
+.app-shell .hero ~ .stats .stat:nth-child(2) {border-top-color: #dbc28e}
+.app-shell .hero ~ .stats .stat:nth-child(3) {border-top-color: #dfb3a1}
+.app-shell .hero ~ .stats .stat-number {color: var(--civic-forest)}
+.app-shell .hero ~ .stats .stat-icon {background: #e8eee0; color: #35654b}
+.app-shell .hero ~ .stats .stat h4 {font-size: 12px; color: #253f33}
+.app-shell .hero ~ .stats .stat p {font-size: 11.5px}
+.app-shell .hero ~ .dashboard-grid .step strong {font-size: 13px; color: #234b37}
+.app-shell .hero ~ .dashboard-grid .step p {font-size: 12px}
+.app-shell .hero ~ .dashboard-grid .step-number {
+  background: #edf2e5;
+  border-color: #d9e4ca;
+  color: #315842;
+  font-size: 12px;
+  font-weight: 650;
+}
+.app-shell .hero ~ .judge-strip {
+  border-color: #dfd9c3;
+  border-left: 4px solid #b84c37;
+  background: #f8f3e7;
+  border-radius: 12px;
+}
+
+/* The only entrance movement is visual and finite; content stays visible
+ * without motion, including during keyboard navigation and slow loading. */
+@keyframes civic-copy-enter {
+  from {transform: translateY(5px)}
+  to {transform: translateY(0)}
+}
+@keyframes civic-image-enter {
+  from {opacity: .88}
+  to {opacity: 1}
+}
+@keyframes civic-card-enter {
+  from {transform: translateY(10px) rotate(-2deg)}
+  to {transform: translateY(0) rotate(-2deg)}
+}
+@media (max-width: 1120px) {
+  .app-shell .hero {padding: 24px 24px 39px; gap: 20px}
+  .app-shell .hero .proof-illustration {padding: 12px}
+  .app-shell .hero .button {font-size: 12px}
+}
+@media (max-width: 1000px) {
+  .app-shell .hero {grid-template-columns: minmax(0, 1fr); min-height: 0}
+  .app-shell .hero-copy > p {max-width: 65ch}
+  .app-shell .hero .proof-illustration {
+    height: 290px;
+    min-height: 0;
+    border-radius: 80px 80px 12px 12px;
+    background-position: 60% 40%;
+  }
+  .app-shell .hero .proof-sheet {max-width: 220px}
+}
+@media (max-width: 760px) {
+  .app-shell .hero {padding: 23px 20px 38px; border-radius: 15px}
+  .app-shell .hero h2, html[lang=bn] .app-shell .hero h2 {font-size: clamp(31px, 7vw, 42px)}
+  .app-shell .hero .proof-illustration {height: 245px}
+}
+@media (max-width: 520px) {
+  .app-shell .hero {gap: 20px; padding: 20px 15px 34px; border-radius: 13px}
+  .app-shell .hero-copy > p {font-size: 13px}
+  .app-shell .hero .button-row {gap: 8px; margin-top: 16px}
+  .app-shell .hero .button {min-height: 44px; max-width: 100%; padding: 10px 12px}
+  .app-shell .hero .proof-illustration {height: 230px; padding: 10px; border-radius: 58px 58px 10px 10px}
+  .app-shell .hero .proof-sheet {width: min(100%, 190px); padding: 10px 10px 0}
+  .app-shell .hero .sheet-lines {display: none}
+  .app-shell .hero .sheet-check {margin: 5px 0}
+  .app-shell .hero .sheet-check span {font-size: 8px}
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .hero-copy,
+  .app-shell .hero .proof-illustration,
+  .app-shell .hero .proof-sheet,
+  .app-shell .hero .button {animation: none !important; transition: none !important}
+  .app-shell .hero .button:hover {transform: none}
+}
