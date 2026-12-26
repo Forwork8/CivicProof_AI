@@ -327,10 +327,13 @@ export async function run(add) {
     delete process.env.UPSTASH_REDIS_REST_URL;
     delete process.env.UPSTASH_REDIS_REST_TOKEN;
     process.env.OPENAI_API_KEY = 'sk-test-paid-gate-only';
-    const paidStatus = await providerStatus(resolveAIConfig());
+    // Exercise this exact paid-provider scenario regardless of deploy-time
+    // AI_ENABLED, AI_PROVIDER or OPENAI_BASE_URL. Never alter runtime policy.
+    const paidGateConfig = resolveAIConfig({ AI_ENABLED: 'true', AI_PROVIDER: 'openai', OPENAI_API_KEY: 'sk-test-paid-gate-only' });
+    const paidStatus = await providerStatus(paidGateConfig);
     let chatRefused = false;
     try {
-      await chatCompletion([{ role: 'user', content: 'Reply PONG' }], resolveAIConfig());
+      await chatCompletion([{ role: 'user', content: 'Reply PONG' }], paidGateConfig);
     } catch (err) {
       chatRefused = String(err?.message || '').includes('not activated');
     }
