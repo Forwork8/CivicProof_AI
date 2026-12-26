@@ -736,7 +736,7 @@ export function ArchitecturePortal() {
           <Server size={20} />
         </div>
         <div className="diagram-scroll">
-          <svg viewBox="0 0 940 390" role="img" aria-label="CivicProof AI data flow: a synthetic file is processed entirely in the citizen browser by Tesseract OCR or PDF.js, fields are confirmed by the human, a deterministic evidence engine compares them and applies conditional rules, findings link to official sources, and the timeline and clarification letter stay in the tab. The only server component is a stateless evidence API.">
+          <svg viewBox="0 0 940 390" role="img" aria-label="CivicProof AI data flow: a synthetic file is processed entirely in the citizen browser by Tesseract OCR or PDF.js, fields are confirmed by the human, a deterministic evidence engine compares them and applies conditional rules, findings link to official sources, and the timeline and clarification letter stay in the tab. The public evidence workflow uses a stateless evidence API.">
             <title>CivicProof AI deployed data flow</title>
             <defs>
               <marker id="cp-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
@@ -814,9 +814,9 @@ export function ArchitecturePortal() {
           </svg>
         </div>
         <p>
-          The only server component is a stateless evidence API that receives the request text and selected
+          The public evidence workflow uses a stateless evidence API that receives the request text and selected
           circumstances, never file bytes or images. OCR and PDF parsing run inside the citizen&apos;s browser;
-          the working case lives in sessionStorage for that tab alone and can be exported or explicitly deleted.
+          the working case lives in sessionStorage for that tab alone and can be exported or explicitly deleted. The separate authorized review workflow has its own access and storage boundary.
         </p>
       </section>
 
@@ -910,7 +910,7 @@ export function ArchitecturePortal() {
               <td>
                 <Badge tone="amber">Implemented · configuration-dependent</Badge>
               </td>
-              <td>Integration code exists and was live-verified once on the SANDBOX host only — the production deployment has NO LLM credentials and runs the labeled offline deterministic path</td>
+              <td>Integration code was live-verified on the sandbox. Production availability is configuration-dependent; check runtime readiness before claiming live inference.</td>
             </tr>
             <tr>
               <td>Neural embeddings</td>
@@ -924,12 +924,12 @@ export function ArchitecturePortal() {
               <td>
                 <Badge tone="amber">Implemented · local verification only</Badge>
               </td>
-              <td>Verified against real PostgreSQL 16 (54/54 RLS + workflow-authority matrix, migrations 0001-0004) with an auth shim; hosted Supabase is not configured</td>
+              <td>Verified against local PostgreSQL 16 (54/54 RLS + workflow-authority matrix, migrations 0001-0004) with an auth shim. Hosted authorization and migration status must be verified separately.</td>
             </tr>
           </tbody>
         </table>
         <p>
-          The rows above describe the deterministic core. The centralized capability registry
+          <a href="/api/readiness" target="_blank" rel="noreferrer">Check current deployment readiness (JSON)</a>. The rows above describe implementation and local evidence. The centralized capability registry
           (<code>lib/civic/capabilities/registry.mjs</code>) is the single source of truth for the full matrix —
           implementation status, local test status, deployment configuration, runtime verification and per-capability
           limitations are reported as separate facts there, and no global “implemented” badge exists anywhere.
@@ -984,8 +984,7 @@ export function ArchitecturePortal() {
           embedding provider is available in this environment; an OpenAI-compatible embeddings path exists for
           deployments with credentials, and incompatible vector dimensions are never mixed. Live model inference
           runs when a provider is configured (sandbox: verified live on glm-4-plus through the zai provider;
-          production: NOT configured — no credentials exist on the deployment, so the labeled offline path runs
-          there). Without credentials the assistant stays in a labeled
+          production: check the runtime readiness endpoint). When live inference is disabled or unavailable, the assistant stays in a labeled
           offline mode that quotes retrieved evidence directly — reliability never depends on an external AI
           provider, and no mock is ever presented as runtime AI.
         </p>
@@ -1016,7 +1015,7 @@ export function SecurityPortal() {
     ],
     [
       'Synthetic-only scope',
-      'The engine only accepts documents carrying a SYNTHETIC watermark marker. This is a demonstration guard, not a privacy control — content validation cannot guarantee detection of real PII.',
+      'Use fictional documents carrying a SYNTHETIC watermark marker. The engine does not establish that marker or detect every instance of real PII; this is a demonstration instruction, not a privacy control.',
     ],
     [
       'Data minimization',
@@ -1039,14 +1038,14 @@ export function SecurityPortal() {
       'Rule mappings cite Bangladesh .gov.bd hosts pinned in code; request text cannot add URLs or rules.',
     ],
     [
-      'No credentials, no admin surface',
-      'No API keys are committed or required. There is no public administrative route and no authentication facade; registry changes require reviewed code changes.',
+      'Restricted administrative access',
+      'Provider secrets must stay server-side. Administrative and reviewer pages require authorized accounts and role checks when configured. Registry changes require reviewed code changes.',
     ],
   ];
   const limits: string[] = [
     'A SYNTHETIC marker is not a sensitive-data classifier: a real document could contain the word. This prototype must not be used for real citizen identity processing.',
-    'Hosted authentication is not configured: the Supabase-authenticated review workflow is implemented and verified against real PostgreSQL 16 (54/54 RLS + workflow-authority matrix) but runs nowhere in production — those pages show an honest disabled state, not a fake login.',
-    'The distributed rate limiter is implemented against the documented Upstash REST pipeline and validated through transport-level tests, but no real Upstash credentials exist: production windows are per-instance only until a store is configured.',
+    'Supabase-authenticated review is implemented and locally tested (54/54 RLS + workflow-authority checks). Hosted configuration does not prove hosted authorization or end-to-end verification; check readiness before demonstrating it.',
+    'The distributed rate limiter is implemented against the Upstash REST pipeline and transport-tested. Without a configured shared store, production windows are per-instance; hosted quota enforcement requires separate verification.',
     'OCR libraries and language models download from public CDNs; subresource integrity and a strict CSP are future work.',
     'Browser storage is accessible to the browser itself (extensions, shared devices, physical access). Session restore can preserve sessionStorage; explicit deletion is provided.',
     'Hosting infrastructure may retain operational request metadata; no platform-level retention guarantee is claimed.',
@@ -1157,8 +1156,8 @@ export function SecurityPortal() {
           <li><strong>Credentials stay server-side.</strong> Provider configuration is read only on the server; nothing model-related is ever exposed through NEXT_PUBLIC_*, client bundles, or API responses (the status endpoint reports only provider name and mode).</li>
           <li><strong>Bounded inference.</strong> Per-session, per-IP, and daily-budget counters (hashed in-memory windows) cap model calls; oversized or malformed requests are rejected at the route boundary.</li>
           <li><strong>Deterministic authority.</strong> The model cannot override an engine abstention, convert an unknown condition into a confirmed fact, or have an unvalidated claim shipped: claims failing citation or grounding checks are marked or dropped, and the response always carries the engine status.</li>
-          <li><strong>Honest degradation.</strong> Without credentials the assistant stays in a clearly labeled offline mode; no mock output is ever presented as runtime AI.</li>
-          <li><strong>Known limitation (stated plainly):</strong> the in-memory limit windows are per-instance on serverless platforms — durable global quotas would require a shared store, which this deployment deliberately avoids to keep the privacy posture &ldquo;nothing persisted&rdquo;.</li>
+          <li><strong>Honest degradation.</strong> When live inference is disabled or unavailable, the assistant stays in a clearly labeled offline mode; no mock output is ever presented as runtime AI.</li>
+          <li><strong>Known limitation (stated plainly):</strong> in-memory limit windows are per-instance on serverless platforms. Shared-store quotas require configuration and hosted verification.</li>
         </ul>
       </section>
       <section className="panel doc-section">
