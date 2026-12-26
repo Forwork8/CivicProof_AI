@@ -366,3 +366,98 @@ html[lang=bn] .app-shell .hero h2 {
   .app-shell .hero .proof-illustration {height:240px;min-height:0; background-size:cover;background-position:right center}
 }
 @media(max-width:520px){.app-shell .hero .proof-illustration{height:185px;border-radius:10px}}
+
+/* Shared citizen, evidence and judge visual language. Unlike the homepage,
+ * workspaces keep a quiet canvas so evidence, inputs and status take priority. */
+:root {
+  --civic-ivory: #fcfaf4;
+  --civic-paper: #f7f3e9;
+  --civic-evergreen: #174b3d;
+  --civic-forest: #0c382c;
+  --civic-terracotta: #b84c37;
+  --civic-thread: #e4dccc;
+}
+.app-shell .page-heading {padding-inline-start:13px;border-inline-start:3px solid var(--civic-terracotta)}
+.app-shell .page-heading h1 {font-weight:650}
+.app-shell .main .panel:not(.judge-strip) {
+  background:#fffdf8;
+  border-color:var(--civic-thread);
+  border-radius:13px;
+  box-shadow:0 3px 12px #283b2608;
+}
+.app-shell .main .panel-title {
+  background:linear-gradient(110deg,#f5f0e4,#fffdf8 85%);
+  border-radius:12px 12px 0 0;
+}
+.app-shell .main .panel-title h3 {font-size:15px;font-weight:650}
+.app-shell .main .panel-title p {color:#526357}
+.app-shell .main .button:not(.small) {font-size:12px;font-weight:600}
+.app-shell .main .button.small {font-size:11px;font-weight:600;min-height:36px}
+.app-shell .main .button.primary,.login-page .button.primary {background:#174b3d;border-color:#174b3d}
+.app-shell .main .button.primary:hover,.login-page .button.primary:hover {background:#0c382c}
+.app-shell .main .button.secondary {background:#fffdf8;border-color:#d8d1bf;color:#254b3b}
+.app-shell .main .button.secondary:hover {background:#ecefe2}
+.app-shell .main .button:disabled {transform:none}
+.app-shell .main .dropzone {background:#f3f4e9;border-color:#a9b99e}
+.app-shell .main .dropzone:hover,.app-shell .main .dropzone:focus-within {background:#e9efdf;border-color:#416d50}
+.app-shell .main .dropzone:focus-within {outline:2px solid #a44432;outline-offset:2px}
+.app-shell .main .form-content :is(input,select,textarea) {background-color:#fffefa;border-color:#d9d3c3}
+.app-shell .main .form-content :is(input,select,textarea):focus {border-color:#37664c}
+.app-shell .main .empty-icon {background:#e9efe1;color:#37664c;border:1px solid #d6dfca}
+.app-shell .main .empty h3,.app-shell .main .empty h4 {color:#174b3d}
+.app-shell .main .empty p,.app-shell .main .empty.compact p {color:#526357;font-size:12px}
+.app-shell .main .empty-state {
+  text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:36px 24px;gap:13px;min-height:260px;height:100%;color:#37664c;
+}
+.app-shell .main .empty-state > svg {box-sizing:content-box;padding:14px;border-radius:16px;background:#e9efe1;color:#37664c;border:1px solid #d6dfca}
+.app-shell .main .empty-state p {font-size:13px;line-height:1.75;color:#526357;max-width:37ch}
+.app-shell .main .notice:not(.amber):not(.error),.login-page .notice:not(.amber):not(.error) {background:#eef2e6;border-color:#d6dfca;color:#365744}
+.app-shell .main .retrieved {background:#fffefa;border-color:#ddd9c9;border-inline-start:3px solid #668761}
+.app-shell .main .retrieved strong {color:#174b3d}
+.app-shell .main .retrieved blockquote {color:#465c4c}
+.app-shell .main .doc-section,.app-shell .main .chart-panel {border-top:3px solid #b8c6a9}
+.app-shell .main .doc-section > h2 {color:#174b3d;font-weight:650}
+.app-shell .main :is(.diagram-scroll,.chart-frame) {border-color:#e4dccc;background:#fffefa}
+.app-shell .main .source-card dl > div {border-bottom-color:#eee6d6}
+.app-shell .main .source-card .form-content > p {font-size:12px;line-height:1.7}
+.app-shell .main .source-card .form-content > h3 {color:#254b3b}
+.app-shell .main .rule-row {border-bottom-color:#e9e3d4}
+.app-shell .main .letter-preview {background:#fffdf8}
+.app-shell .main .tiny-label {color:#526357}
+
+/* Account, reviewer and administrator routes render outside the app shell.
+ * Style their genuine signed-out, disabled and authorized states alike. */
+.login-page {
+  min-height:100vh;padding:clamp(24px,5vw,64px) 16px;
+  border-top:5px solid #174b3d;
+  background:radial-gradient(ellipse at 15% 0%,#f2e5cd 0%,transparent 48%),#fcfaf4;
+}
+.login-page .login-panel {
+  width:min(100%,880px);margin:0 auto;padding:clamp(20px,4vw,38px);
+  background:#fffdf8;border:1px solid #e4dccc;border-top:4px solid #b84c37;
+  border-radius:16px;box-shadow:0 10px 30px #183e2b0d;
+  overflow-x:auto;
+}
+.login-page .login-panel h1 {color:#0c382c;font-size:clamp(24px,4vw,32px);line-height:1.3;margin:0 0 16px}
+.login-page .login-panel h3 {color:#174b3d;font-size:16px;margin:24px 0 10px}
+.login-page .login-panel .microcopy {margin-bottom:18px;max-width:75ch}
+.login-page .login-panel .notice {display:block;line-height:1.75;margin-top:16px}
+.login-page .login-panel .form-content {padding:0;margin:18px 0}
+.login-page .login-panel label {font-size:13px;color:#294d3b}
+.login-page .login-panel :is(input,textarea,select) {background:#fffefa;border-color:#d9d3c3}
+.login-page .login-panel .button {font-size:12px;font-weight:600;min-height:40px}
+.login-page a:not(.button) {color:#174b3d;text-decoration:underline;text-underline-offset:3px}
+.login-page :is(a,button,input,textarea,select):focus-visible {outline:3px solid #a44432;outline-offset:3px}
+.login-page table {font-size:12px;overflow-wrap:anywhere}
+@media (max-width:760px) {
+  .app-shell .main .page-heading {padding-inline-start:10px}
+  .app-shell .main .button:not(.small) {min-height:44px}
+  .app-shell .main .button-row .button.small {min-height:40px}
+  .app-shell .main .empty-state {min-height:190px;padding:26px 20px}
+  .app-shell .main .panel-title {gap:10px}
+}
+@media print {
+  .app-shell .main .panel,.login-page .login-panel {background:white;box-shadow:none}
+  .app-shell .main .panel-title {background:none}
+}
