@@ -1,0 +1,40 @@
+name: Browser release gates
+on:
+  push:
+    branches: [fix/event-provider-ui-20261226, main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      AI_ENABLED: 'false'
+      NEXT_PUBLIC_REVIEW_WORKFLOW_ENABLED: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Run the complete browser gate matrix
+        run: |
+          npm run start -- --port 3210 > /tmp/civic-browser-server.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:3210/ >/dev/null; then break; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:3210/ >/dev/null
+          node scripts/browser-gates.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-gates
+          path: |
+            public/reports/browser-gates.json
+            public/reports/screenshots/
+            /tmp/civic-browser-server.log

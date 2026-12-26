@@ -19,10 +19,11 @@ assert.equal(sanitizeQuestions(['Can you email sample@example.invalid?','Was you
 for (const value of ['ab1234567','১২৩45৬৭৮৯','123456789012345678','12/04/1998']) {
   assert.ok(!redactForInference(value).redacted.includes(value),'synthetic mixed-case/digit/date string must be redacted');
 }
-const names=['OPENAI_API_KEY','UPSTASH_REDIS_REST_URL','UPSTASH_REDIS_REST_TOKEN','AI_ENABLED','AI_PROVIDER'];
+const names=['OPENAI_API_KEY','GEMINI_API_KEY','OPENAI_BASE_URL','UPSTASH_REDIS_REST_URL','UPSTASH_REDIS_REST_TOKEN','AI_ENABLED','AI_PROVIDER'];
 const original=Object.fromEntries(names.map(k=>[k,process.env[k]]));
 try {
   process.env.AI_ENABLED='true'; process.env.AI_PROVIDER='openai';
+  delete process.env.GEMINI_API_KEY; delete process.env.OPENAI_BASE_URL;
   process.env.OPENAI_API_KEY='test-only-placeholder';
   process.env.UPSTASH_REDIS_REST_URL='http://redis.example.invalid';
   process.env.UPSTASH_REDIS_REST_TOKEN='test-only-placeholder';
@@ -40,6 +41,13 @@ try {
   assert.equal((await providerStatus({...cfg,chatModel:'other-model'})).state,'CONFIGURED_UNVERIFIED');
   delete process.env.OPENAI_API_KEY;
   assert.equal((await providerStatus(cfg)).state,'NOT_CONFIGURED');
+  process.env.GEMINI_API_KEY='test-only-gemini-placeholder';
+  resetVerificationForTest();
+  assert.equal((await providerStatus(cfg)).state,'NOT_CONFIGURED','Gemini key must not enable OpenAI endpoint');
+  const geminiCfg={...cfg,baseUrl:'https://generativelanguage.googleapis.com/v1beta/openai'};
+  assert.equal((await providerStatus(geminiCfg)).state,'CONFIGURED_UNVERIFIED','official Gemini endpoint recognizes Gemini key');
+  assert.equal((await providerStatus({...geminiCfg,baseUrl:'https://generativelanguage.googleapis.com.example.invalid/v1beta/openai'})).state,'NOT_CONFIGURED','Gemini key must not enable impostor origin');
+  delete process.env.GEMINI_API_KEY;
   recordProviderFailure('openai','test-secret-should-not-appear');
   process.env.OPENAI_API_KEY='test-only-placeholder';
   assert.ok(!(await providerStatus(cfg)).reason.includes('test-secret'));
