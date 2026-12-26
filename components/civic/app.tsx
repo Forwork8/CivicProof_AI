@@ -441,8 +441,8 @@ const pages: Record<string, [string, string, string, string]> = {
   '/assistant': [
     'Answers with evidence.',
     'প্রমাণসহ উত্তর।',
-    'Ask in Bengali, English or Banglish — every answer cites official sources.',
-    'বাংলা, ইংরেজি বা বাংলিশে জিজ্ঞাসা করুন — প্রতিটি উত্তর সরকারি উৎস উল্লেখ করে।',
+    'Ask in Bengali, English or Banglish. See supporting sources or request official clarification.',
+    'বাংলা, ইংরেজি বা বাংলিশে জিজ্ঞাসা করুন। প্রাসঙ্গিক উৎস দেখুন, অথবা সরকারি ব্যাখ্যা চান।',
   ],
   '/journey': [
     'Keep the whole story together.',
@@ -532,6 +532,11 @@ export default function CivicApp() {
   const router = useRouter();
   const route = pathname === '/' ? '/dashboard' : pathname;
   const [lang, setLang] = useState<'en' | 'bn'>('bn');
+  const chooseLanguage = (next: 'en' | 'bn') => {
+    // Persist the explicit user choice before any following navigation.
+    try { localStorage.setItem('civicproof-language', next); } catch { /* best effort */ }
+    setLang(next);
+  };
   const t = (en: string, bn: string) => (lang === 'bn' ? bn : en);
   /* Workspace relay: the App Router discards this component on every pathname
      change and the unmounting instance's pending updates die with it. Relayed
@@ -604,11 +609,15 @@ export default function CivicApp() {
           setState((prev) => ({ ...prev, context: p.context, documents: p.documents }));
         }
       }
-      const l = localStorage.getItem('civicproof-language');
-      if (l === 'en' || l === 'bn') setLang(l);
     } catch {
       /* private-browsing or disabled storage: start from the initial state */
     }
+    // Language is independent of case storage. An invalid or blocked case
+    // snapshot must not reset a valid interface preference.
+    try {
+      const l = localStorage.getItem('civicproof-language');
+      if (l === 'en' || l === 'bn') setLang(l);
+    } catch { /* best-effort preference restore */ }
     setReady(true);
   }, []);
   /* eslint-enable react-hooks/set-state-in-effect */
@@ -638,13 +647,16 @@ export default function CivicApp() {
   /* eslint-enable react-hooks/set-state-in-effect */
 
   useEffect(() => {
+    // Do not overwrite the saved preference with the SSR default while the
+    // mount-time restore is still pending (including route remounts).
+    if (!ready) return;
     document.documentElement.lang = lang;
     try {
       localStorage.setItem('civicproof-language', lang);
     } catch {
       /* language persistence is best-effort */
     }
-  }, [lang]);
+  }, [lang, ready]);
   useEffect(() => {
     if (!toast) return;
     const timeout = setTimeout(() => setToast(''), 4000);
@@ -1188,7 +1200,7 @@ export default function CivicApp() {
               <span />
               {t('SYNTHETIC DEMO', 'কাল্পনিক ডেমো')}
             </span>
-            <button className="language-button" onClick={() => setLang(lang === 'en' ? 'bn' : 'en')}>
+            <button className="language-button" onClick={() => chooseLanguage(lang === 'en' ? 'bn' : 'en')}>
               <Globe size={15} />
               {lang === 'en' ? 'বাংলা' : 'English'}
             </button>
@@ -2036,8 +2048,8 @@ export default function CivicApp() {
                   <div className="notice">
                     <Info size={16} />
                     {t(
-                      'Every answer is grounded in the collected official sources, and personal data is redacted before any external model call. The deterministic engine stays authoritative.',
-                      'প্রতিটি উত্তর সংগৃহীত সরকারি উৎসের উপর ভিত্তি করে তৈরি; বাইরের মডেলে যাওয়ার আগে ব্যক্তিগত তথ্য মুছে ফেলা হয়। নির্ধারিত নিয়মই চূড়ান্ত।'
+                      'The assistant uses collected official evidence when available and asks for official clarification when evidence is insufficient. Privacy checks run before any external model call. The deterministic engine stays authoritative.',
+                      'প্রমাণ থাকলে সহকারী সংগৃহীত সরকারি উৎস ব্যবহার করে; প্রমাণ অপর্যাপ্ত হলে সরকারি ব্যাখ্যা চায়। বাইরের মডেলে পাঠানোর আগে গোপনীয়তা পরীক্ষা হয়। নির্ধারিত নিয়মই চূড়ান্ত।'
                     )}
                   </div>
                   <button className="button primary" disabled={!assistantQ.trim() || !!busy} onClick={runAssistant}>
@@ -2046,8 +2058,8 @@ export default function CivicApp() {
                   </button>
                   <p className="microcopy">
                     {t(
-                      'Answers explain and cite. They never approve, reject, or authenticate anything.',
-                      'উত্তর শুধু ব্যাখ্যা ও উদ্ধৃতি দেয়। কোনো কিছু অনুমোদন, বাতিল বা প্রমাণীকরণ করে না।'
+                      'Supported guidance cites evidence. Uncertain requests remain open for clarification. Nothing is approved, rejected, or authenticated.',
+                      'সমর্থিত নির্দেশনায় প্রমাণের উৎস থাকে। অনিশ্চিত বিষয়ে ব্যাখ্যা চাওয়া হয়। কোনো কিছু অনুমোদন, বাতিল বা প্রমাণীকরণ করা হয় না।'
                     )}
                   </p>
                 </div>
@@ -3209,7 +3221,7 @@ export default function CivicApp() {
                     <select
                       aria-label={t('Interface language', 'ইন্টারফেসের ভাষা')}
                       value={lang}
-                      onChange={(e) => setLang(e.target.value as 'en' | 'bn')}
+                      onChange={(e) => chooseLanguage(e.target.value as 'en' | 'bn')}
                     >
                       <option value="bn">বাংলা</option>
                       <option value="en">English</option>
