@@ -2259,7 +2259,7 @@ export default function CivicApp() {
                     {busy === 'check' ? t('Searching sources…', 'উৎস খোঁজা হচ্ছে…') : t('Check available guidance', 'প্রকাশিত তথ্য যাচাই করুন')}
                   </button>
                   <p className="microcopy">
-                    {t('Keyword retrieval + deterministic checks. No LLM is connected.', 'কীওয়ার্ড অনুসন্ধান ও নির্ধারিত নিয়ম। কোনো LLM সংযুক্ত নেই।')}
+                    {t('Keyword retrieval + deterministic checks. This checker does not call an LLM.', 'কীওয়ার্ড অনুসন্ধান ও নির্ধারিত নিয়ম। এই যাচাইয়ে LLM ব্যবহার হয় না।')}
                   </p>
                 </div>
               </section>
@@ -3160,8 +3160,8 @@ export default function CivicApp() {
                           <td>Private case accounts and PostgreSQL human-review workflow</td>
                           <td>
                             Implemented and tested locally (RLS grants verified on a local PostgreSQL instance); the
-                            hosted database is not configured on this deployment, so these workflows stay safely
-                            disabled with an honest explanation
+                            hosted review requires separate deployment, migration and authorization verification. Check{' '}
+                            <a href="/api/readiness" target="_blank" rel="noreferrer">current readiness</a> before demonstrating it.
                           </td>
                         </tr>
                         <tr>
@@ -3184,7 +3184,7 @@ export default function CivicApp() {
                           <td>GitHub publication</td>
                           <td>
                             <a href={REPOSITORY_URL} target="_blank" rel="noreferrer">
-                              Published — github.com/Shamimhasan8/CivicProof_AI (source of truth)
+                              Published — {REPOSITORY_URL.replace('https://', '')} (source of truth)
                             </a>
                           </td>
                         </tr>
@@ -3263,8 +3263,8 @@ export default function CivicApp() {
                   <h4>{t('Clear this tab’s session data', 'এই ট্যাবের সেশনের তথ্য মুছুন')}</h4>
                   <p>
                     {t(
-                      'Removes the fictional fields, checklist selections, timeline events, question, answer and the saved draft — including the editable letter name and reference — from this browser tab, and stops every pending operation. The public demo keeps no administrative case records or audit history on any server. Note the distinction: if the separate hosted human-review workflow were ever activated, a case submitted there would be an administrative record with an immutable audit trail that this button neither can nor should delete. Downloaded exports are separate files.',
-                      'এই ব্রাউজার ট্যাব থেকে কাল্পনিক তথ্য, তালিকা, ঘটনা, প্রশ্ন-উত্তর ও খসড়া — সহ সম্পাদনযোগ্য চিঠির নাম ও রেফারেন্স — মুছে যাবে, আর চলমান সব কাজ বন্ধ হবে। এই প্রকাশ্য ডেমোতে কোনো সার্ভারে প্রশাসনিক কেস রেকর্ড বা অডিট ইতিহাস নেই। পার্থক্যটি লক্ষ করুন: আলাদা হোস্টেড রিভিউ ব্যবস্থা কখনো চালু হলে সেখানে জমা দেওয়া কেস হবে অপরিবর্তনীয় অডিট ইতিহাসসহ প্রশাসনিক রেকর্ড — যা এই বাটন দিয়ে মোছার কথাও নয়। ডাউনলোড করা ফাইল আলাদা।'
+                      'Removes the fictional fields, checklist selections, timeline events, question, answer and the saved draft — including the editable letter name and reference — from this browser tab, and stops every pending operation. The public demo keeps no administrative case records or audit history on any server. Note the distinction: a case submitted through the separate hosted human-review workflow would be an administrative record with an immutable audit trail that this button neither can nor should delete. Downloaded exports are separate files.',
+                      'এই ব্রাউজার ট্যাব থেকে কাল্পনিক তথ্য, তালিকা, ঘটনা, প্রশ্ন-উত্তর ও খসড়া — সহ সম্পাদনযোগ্য চিঠির নাম ও রেফারেন্স — মুছে যাবে, আর চলমান সব কাজ বন্ধ হবে। এই প্রকাশ্য ডেমোতে কোনো সার্ভারে প্রশাসনিক কেস রেকর্ড বা অডিট ইতিহাস নেই। পার্থক্যটি লক্ষ করুন: আলাদা হোস্টেড রিভিউ ব্যবস্থায় জমা দেওয়া কেস হবে অপরিবর্তনীয় অডিট ইতিহাসসহ প্রশাসনিক রেকর্ড — যা এই বাটন দিয়ে মোছার কথাও নয়। ডাউনলোড করা ফাইল আলাদা।'
                     )}
                   </p>
                   {resetOpen ? (
@@ -3323,7 +3323,7 @@ export default function CivicApp() {
                   <Badge>{t('Administrative editing disabled', 'প্রশাসনিক সম্পাদনা বন্ধ')}</Badge>
                   <p className="microcopy">
                     {t(
-                      'Source and rule changes require reviewed code changes. No public rule editor, administrative route or authentication facade is exposed.',
+                      'Source and rule changes require reviewed code changes. No public rule editor is exposed; separate administrative and reviewer routes require authorized accounts.',
                       'উৎস ও নিয়ম পরিবর্তনে কোড পর্যালোচনা প্রয়োজন। কোনো উন্মুক্ত সম্পাদনা, প্রশাসনিক পথ বা প্রমাণীকরণ নেই।'
                     )}
                   </p>
