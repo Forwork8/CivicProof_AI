@@ -16,3 +16,7 @@
 .main thead{background:#e7eee2}.node{background:#f7f3e9;border-color:#e4dccc}
 .main a:hover{color:#8b3526}.main summary:focus-visible{outline-color:#a44432}
 @media(max-width:500px){.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stats div{padding:12px}.stats strong{font-size:25px}.header{border-radius:14px}.panel{border-radius:12px}}
+
+/* Header copy must retain contrast against the dark evergreen gradient. */
+.header p {color:#f4f7ed;line-height:1.75}
+.header p.kicker {color:#cce8d7}
