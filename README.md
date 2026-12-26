@@ -4,9 +4,9 @@ Citizen Service Evidence & Accountability Platform · Team AGI
 
 **Independent Bangladesh e-Passport re-issue preparation demo. Synthetic documents only.**
 
-## Current release candidate (25 December 2026)
+## Event release (26 December 2026)
 
-See [Final release contracts](docs/FINAL_RELEASE_CONTRACTS.md) for the status and required acceptance gates. The original submitted public URL remains separate from the hardening candidate; do not replace it without organizer permission and deployment verification. The hosted Supabase schema and rollback-only SQL workflow have been verified; actual hosted browser authentication and live AI remain unverified.
+See [Final release contracts](docs/FINAL_RELEASE_CONTRACTS.md) for the status and required acceptance gates. The original submitted public URL remains separate from the current event deployment. The event deployment uses the Forwork8 repository and the updated Bangladesh-inspired interface. Confirm event submission rules before substituting the public submission link. The hosted Supabase schema and rollback-only SQL workflow have been verified; actual hosted browser authentication and live AI remain unverified.
 
 ## Run
 
@@ -54,7 +54,7 @@ See DATA_PROVENANCE.md, RESPONSIBLE_AI.md, SECURITY.md, and EVALUATION.md. All r
 
 ## Deployment
 
-Canonical production deployment: https://civic-ten-nu.vercel.app/ (native Next.js on Vercel). The historical submitted public site reported https://github.com/Shamimhasan8/CivicProof_AI at 7de1511. The updated hardening candidate is https://github.com/Forwork8/CivicProof_AI (PR #2). The revised runtime footer derives repository, production host and commit from build metadata. Verify the actual deployment before sharing a judge link. The original ChatGPT Sites deployment (https://civicproof-ai-agi.adilshamim80.chatgpt.site/) is preserved as a non-canonical alternative and is not modified by this repository. See DEPLOYMENT.md. Runtime secrets are unnecessary for the offline public prototype. Live generation requires authorized provider credentials plus a shared rate limiter; configured hosting and real live inference have not been verified.
+Current event deployment: https://civic-proof-ai-blue.vercel.app/ (native Next.js on Vercel). Original submitted site: https://civic-ten-nu.vercel.app/ (historical repository https://github.com/Shamimhasan8/CivicProof_AI at 7de1511). The current source repository is https://github.com/Forwork8/CivicProof_AI. The updated deployment includes transparency references and evidence provenance at `/transparency`. The revised runtime footer derives repository, production host and commit from build metadata. Verify the actual deployment before sharing a judge link. The original ChatGPT Sites deployment (https://civicproof-ai-agi.adilshamim80.chatgpt.site/) is preserved as a non-canonical alternative and is not modified by this repository. See DEPLOYMENT.md. Runtime secrets are unnecessary for the offline public prototype. Live generation requires authorized provider credentials plus a shared rate limiter; configured hosting and real live inference have not been verified.
 
 ## Competition files
 
